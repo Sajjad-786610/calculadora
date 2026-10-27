@@ -35,7 +35,8 @@ const keys: KeyDef[] = [
       <div class="expr" data-expr aria-label={t.calc.expressionLabel} role="textbox" aria-readonly="true">
         <span class="placeholder">{t.calc.placeholder}</span>
       </div>
-      <div class="result" data-result aria-label={t.calc.resultLabel}></div>
+      <!-- aria-live off: the preview changes on every key; final results are announced via [data-status]. -->
+      <output class="result" data-result aria-label={t.calc.resultLabel} aria-live="off"></output>
       <div class="tools">
         <button type="button" class="tool" data-copy aria-label={t.calc.copy} title={t.calc.copy}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>

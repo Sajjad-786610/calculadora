@@ -22,8 +22,10 @@ export function formatNumber(n: number): string {
   const abs = Math.abs(n);
   if (abs >= LARGE || abs < SMALL) {
     // Scientific notation for very large or very small values.
-    const [mantissa, exp] = n.toExponential().split('e');
-    const m = Number(Number(mantissa).toPrecision(10)).toString().replace('.', decimalSeparator);
+    // 12 significant digits, trailing zeros removed. (Re-rounding the mantissa
+    // separately could turn 9,99…e+21 into "10e+21".)
+    const [mantissa, exp] = n.toExponential(11).split('e');
+    const m = mantissa.replace(/\.?0+$/, '').replace('.', decimalSeparator);
     return `${m.replace('-', '−')}e${exp}`;
   }
   return resultFormat.format(n).replace('-', '−');

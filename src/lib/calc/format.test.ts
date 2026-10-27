@@ -14,6 +14,8 @@ describe('formatNumber (es-ES)', () => {
     [0.333333333333, '0,333333333333'],
     [1e20, '1e+20'],
     [1.5e-12, '1,5e-12'],
+    [9.9999999998e21, '9,9999999998e+21'], // must not round up to "10e+21"
+    [-2e30, '−2e+30'],
   ])('%d -> %s', (n, expected) => expect(formatNumber(n)).toBe(expected));
 });
 

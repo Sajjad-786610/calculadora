@@ -6,6 +6,8 @@ import { site } from './src/config/site.ts';
 export default defineConfig({
   site: site.url,
   trailingSlash: 'always',
+  // The CSS is small, so inlining it avoids a render-blocking request.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       // Legal pages stay out of the sitemap until their content is final.

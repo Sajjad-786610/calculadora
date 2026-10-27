@@ -63,7 +63,7 @@ const keys: KeyDef[] = [
   <section class="calc" aria-label={t.calc.regionLabel}>
     <div class="display">
       {scientific && <span class="angle-badge" data-angle-badge aria-hidden="true">DEG</span>}
-      <div class="expr" data-expr aria-label={t.calc.expressionLabel} role="textbox" aria-readonly="true">
+      <div class="expr" data-expr aria-label={t.calc.expressionLabel} role="textbox" aria-readonly="true" tabindex="0">
         <span class="placeholder">{t.calc.placeholder}</span>
       </div>
       <!-- aria-live off: the preview changes on every key; final results are announced via [data-status]. -->

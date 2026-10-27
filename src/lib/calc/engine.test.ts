@@ -92,7 +92,7 @@ describe('errors', () => {
     ['()', 'INCOMPLETE'],
     ['*5', 'INCOMPLETE'],
     ['1e308*10', 'OVERFLOW'],
-    ['2^3', 'INVALID'],
+    ['2&3', 'INVALID'],
     ['alert(1)', 'INVALID'],
     ['1..2', 'INVALID'],
     ['1'.repeat(201), 'TOO_LONG'],

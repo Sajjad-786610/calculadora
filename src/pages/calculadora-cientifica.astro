@@ -1,0 +1,65 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import Calculator from '../components/Calculator.astro';
+import { site } from '../config/site';
+---
+
+<CalculatorLayout
+  slug="calculadora-cientifica"
+  title={`Calculadora científica online: seno, logaritmos y potencias | ${site.name}`}
+  description="Calculadora científica gratis con funciones trigonométricas en grados o radianes, logaritmos, potencias, raíces, factorial, π y e. Con historial y teclado."
+  heading="Calculadora científica"
+  intro="Trigonometría en grados o radianes, logaritmos, potencias, raíces y factorial, con historial y atajos de teclado."
+>
+  <Calculator slot="tool" id="cientifica" scientific />
+
+  <h2>Cómo usarla</h2>
+  <p>
+    Pulsa una función y escribe su valor: <code>sin</code> abre <code>sin(</code> y solo tienes que escribir el número.
+    Los paréntesis que falten se cierran al pulsar <kbd>=</kbd>. Puedes encadenar operaciones: el resultado anterior
+    queda disponible en la tecla <strong>Ans</strong>.
+  </p>
+
+  <h3>Grados o radianes</h3>
+  <p>
+    El botón <strong>Deg/Rad</strong> cambia la unidad de los ángulos. La unidad activa se muestra en la esquina de la
+    pantalla y se recuerda para tu próxima visita. Con grados, <code>sin(30) = 0,5</code>; con radianes,
+    <code>sin(π/6) = 0,5</code>.
+  </p>
+
+  <h3>Funciones disponibles</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">Tecla</th><th scope="col">Función</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>sin, cos, tan</td><td>Seno, coseno y tangente</td><td><code>cos(60) = 0,5</code></td></tr>
+      <tr><td>Inv</td><td>Activa la función inversa de la siguiente tecla (sin⁻¹, cos⁻¹, tan⁻¹, eˣ, 10ˣ)</td><td><code>sin⁻¹(1) = 90</code></td></tr>
+      <tr><td>ln, log</td><td>Logaritmo neperiano y en base 10</td><td><code>log(1000) = 3</code></td></tr>
+      <tr><td>√, x², xʸ</td><td>Raíz cuadrada, cuadrado y potencia</td><td><code>2^10 = 1024</code></td></tr>
+      <tr><td>x!</td><td>Factorial de un entero (hasta 170)</td><td><code>5! = 120</code></td></tr>
+      <tr><td>EXP</td><td>Multiplica por una potencia de 10</td><td><code>3 × 10^5 = 300.000</code></td></tr>
+      <tr><td>π, e</td><td>Constantes matemáticas</td><td><code>2π ≈ 6,2832</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Orden de las operaciones</h3>
+  <p>
+    Primero se resuelven los paréntesis y las funciones, después las potencias y el factorial, luego multiplicaciones y
+    divisiones, y por último sumas y restas. Las potencias se calculan de derecha a izquierda:
+    <code>2^3^2 = 2^9 = 512</code>. Ojo con los signos: <code>−2^2 = −4</code>, mientras que <code>(−2)^2 = 4</code>.
+  </p>
+
+  <h3>Atajos de teclado</h3>
+  <p>
+    Además de los números y operadores: <kbd>^</kbd> potencia, <kbd>!</kbd> factorial, <kbd>s</kbd> seno,
+    <kbd>c</kbd> coseno, <kbd>t</kbd> tangente, <kbd>l</kbd> ln, <kbd>g</kbd> log, <kbd>r</kbd> raíz,
+    <kbd>p</kbd> π, <kbd>e</kbd> número e y <kbd>a</kbd> Ans.
+  </p>
+
+  <h3>Límites</h3>
+  <p class="muted">
+    Los resultados se muestran con 12 cifras significativas. Las operaciones sin resultado real, como la raíz de un
+    número negativo, <code>tan(90°)</code> o el logaritmo de 0, muestran un aviso en lugar de un número.
+  </p>
+</CalculatorLayout>

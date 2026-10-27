@@ -1,15 +1,12 @@
 ---
 import { site } from '../config/site';
 import { t } from '../i18n';
+import { calcUrl, liveCalculators } from '../data/calculators';
 import ThemeToggle from './ThemeToggle.astro';
 
-const isHome = Astro.url.pathname === '/';
-const base = isHome ? '' : '/';
-const links = [
-  { href: `${base}#como-funciona`, label: t.nav.howItWorks },
-  { href: `${base}#calculadoras`, label: t.nav.calculators },
-  { href: `${base}#preguntas`, label: t.nav.faq },
-];
+const path = Astro.url.pathname;
+const links = liveCalculators().map((c) => ({ href: calcUrl(c), label: c.navLabel ?? c.name }));
+links.push({ href: '/#calculadoras', label: t.nav.all });
 ---
 
 <header class="site-header">
@@ -21,12 +18,16 @@ const links = [
       </svg>
       <span>{site.name}</span>
     </a>
+    <ThemeToggle />
     <nav aria-label={t.nav.label}>
       <ul>
-        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        {links.map((l) => (
+          <li>
+            <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>{l.label}</a>
+          </li>
+        ))}
       </ul>
     </nav>
-    <ThemeToggle />
   </div>
 </header>
 
@@ -37,8 +38,9 @@ const links = [
   }
   .bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 16px;
+    gap: 8px 16px;
     min-height: 60px;
   }
   .brand {
@@ -50,9 +52,10 @@ const links = [
     color: var(--text);
     text-decoration: none;
     letter-spacing: -0.01em;
+    margin-right: auto;
   }
   .logo { color: var(--accent); }
-  nav { margin-left: auto; }
+  nav { order: 1; }
   ul {
     display: flex;
     gap: 4px;
@@ -62,16 +65,29 @@ const links = [
   }
   nav a {
     display: block;
-    padding: 8px 10px;
+    padding: 8px 12px;
     border-radius: var(--radius-s);
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.95rem;
+    white-space: nowrap;
   }
   nav a:hover { color: var(--text); background: var(--surface-2); }
-  /* On small phones the page is short enough to scroll; keep only the essentials. */
-  @media (max-width: 560px) {
-    nav { display: none; }
-    .bar :global(.theme-toggle) { margin-left: auto; }
+  nav a[aria-current='page'] { color: var(--text); background: var(--surface-2); font-weight: 600; }
+  /* Desktop: brand · nav · theme toggle on one line. */
+  @media (min-width: 720px) {
+    nav { order: 0; }
+    .bar :global(.theme-toggle) { order: 2; }
+  }
+  /* Phones: nav becomes a second row that scrolls sideways if needed. */
+  @media (max-width: 719px) {
+    .bar { padding-top: 8px; }
+    nav {
+      width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: -6px;
+      padding-bottom: 6px;
+    }
   }
 </style>

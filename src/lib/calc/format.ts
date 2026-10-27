@@ -14,14 +14,28 @@ const OPERATOR_SYMBOLS: Record<string, string> = {
   '-': ' − ',
   '*': ' × ',
   '/': ' ÷ ',
+  '^': '^',
 };
+
+const FUNCTION_SYMBOLS: Record<string, string> = {
+  sin: 'sin(',
+  cos: 'cos(',
+  tan: 'tan(',
+  asin: 'sin⁻¹(',
+  acos: 'cos⁻¹(',
+  atan: 'tan⁻¹(',
+  ln: 'ln(',
+  log: 'log(',
+  sqrt: '√(',
+};
+
+const CONSTANT_SYMBOLS: Record<string, string> = { 'π': 'π', 'ℯ': 'e', A: 'Ans' };
 
 /** Formats a calculated number, e.g. 1234.5 -> "1234,5", 12345 -> "12.345". */
 export function formatNumber(n: number): string {
   if (Object.is(n, -0) || n === 0) return '0';
   const abs = Math.abs(n);
   if (abs >= LARGE || abs < SMALL) {
-    // Scientific notation for very large or very small values.
     // 12 significant digits, trailing zeros removed. (Re-rounding the mantissa
     // separately could turn 9,99…e+21 into "10e+21".)
     const [mantissa, exp] = n.toExponential(11).split('e');
@@ -42,7 +56,7 @@ function formatTypedNumber(raw: string): string {
 /** Formats a canonical expression for display: "1234.5*2" -> "1234,5 × 2". */
 export function formatExpression(expr: string): string {
   let out = '';
-  const re = /(\d+\.?\d*(?:e[+-]?\d+)?|\.\d*)|([+\-*/])|([%()])/g;
+  const re = /(\d+\.?\d*(?:e[+-]?\d+)?|\.\d*)|([+\-*/^])|([a-z]+)\(|([πℯA])|([%()!])/g;
   let m: RegExpExecArray | null;
   let prev = '';
   while ((m = re.exec(expr))) {
@@ -54,9 +68,15 @@ export function formatExpression(expr: string): string {
       const isSign = m[2] === '-' && (prev === '' || prev === 'op' || prev === '(');
       out += isSign ? '−' : OPERATOR_SYMBOLS[m[2]];
       prev = isSign ? 'sign' : 'op';
+    } else if (m[3]) {
+      out += FUNCTION_SYMBOLS[m[3]] ?? `${m[3]}(`;
+      prev = '(';
+    } else if (m[4]) {
+      out += CONSTANT_SYMBOLS[m[4]];
+      prev = 'num';
     } else {
-      out += m[3];
-      prev = m[3] === '(' ? '(' : 'num';
+      out += m[5];
+      prev = m[5] === '(' ? '(' : 'num';
     }
   }
   return out;

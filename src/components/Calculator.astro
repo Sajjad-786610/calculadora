@@ -2,7 +2,33 @@
 import { site } from '../config/site';
 import { t } from '../i18n';
 
+interface Props {
+  /** Unique id: keeps each calculator's history separate. */
+  id: string;
+  scientific?: boolean;
+}
+const { id, scientific = false } = Astro.props;
+
 const k = t.calc.keys;
+const s = t.calc.sci;
+// Scientific keys: [label, key sequence, accessible name, inverse label, inverse sequence, inverse name]
+// A sequence is a comma-separated list of keys sent one by one (e.g. x² = "^,2").
+type SciKey = [string, string, string, string?, string?, string?];
+const sciKeys: SciKey[] = [
+  ['sin', 'sin(', s.sin, 'sin⁻¹', 'asin(', s.asin],
+  ['cos', 'cos(', s.cos, 'cos⁻¹', 'acos(', s.acos],
+  ['tan', 'tan(', s.tan, 'tan⁻¹', 'atan(', s.atan],
+  ['ln', 'ln(', s.ln, 'eˣ', 'ℯ,^,(', s.exp],
+  ['log', 'log(', s.log, '10ˣ', '1,0,^,(', s.pow10],
+  ['√', 'sqrt(', s.sqrt],
+  ['x²', '^,2', s.square],
+  ['xʸ', '^', s.power],
+  ['x!', '!', s.factorial],
+  ['EXP', '*,1,0,^', s.exp10],
+  ['π', 'π', s.pi],
+  ['e', 'ℯ', s.e],
+  ['Ans', 'A', s.ans],
+];
 // Keypad layout: [label, key, accessible name, style]
 type KeyDef = [string, string, string | null, 'num' | 'op' | 'fn' | 'eq'];
 const keys: KeyDef[] = [
@@ -29,9 +55,14 @@ const keys: KeyDef[] = [
 ];
 ---
 
-<div class="calc-layout" data-storage={`${site.storagePrefix}:history`}>
+<div
+  class:list={['calc-layout', { 'is-scientific': scientific }]}
+  data-storage={`${site.storagePrefix}:${id}`}
+  data-scientific={scientific ? 'true' : undefined}
+>
   <section class="calc" aria-label={t.calc.regionLabel}>
     <div class="display">
+      {scientific && <span class="angle-badge" data-angle-badge aria-hidden="true">DEG</span>}
       <div class="expr" data-expr aria-label={t.calc.expressionLabel} role="textbox" aria-readonly="true">
         <span class="placeholder">{t.calc.placeholder}</span>
       </div>
@@ -47,6 +78,30 @@ const keys: KeyDef[] = [
         </button>
       </div>
     </div>
+
+    {scientific && (
+      <div class="sci-pad" role="group" aria-label={s.groupLabel}>
+        <button type="button" class="key key-toggle" data-angle aria-pressed="false" aria-label={s.angleToggle}>
+          <span data-angle-label>Deg</span>
+        </button>
+        <button type="button" class="key key-toggle" data-inv aria-pressed="false" aria-label={s.inverse}>Inv</button>
+        {sciKeys.map(([label, seq, name, invLabel, invSeq, invName]) => (
+          <button
+            type="button"
+            class="key key-sci"
+            data-seq={seq}
+            aria-label={name}
+            data-label={label}
+            data-name={name}
+            data-inv-label={invLabel}
+            data-inv-seq={invSeq}
+            data-inv-name={invName}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    )}
 
     <div class="keypad" role="group" aria-label={t.calc.keypadLabel}>
       {keys.map(([label, key, name, kind]) => (
@@ -139,6 +194,43 @@ const keys: KeyDef[] = [
     font-size: 0.9rem;
   }
   .tool:hover { color: var(--text); background: var(--key-hover); }
+
+  .display { position: relative; }
+  .angle-badge {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  /* Scientific keys */
+  .sci-pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .sci-pad .key {
+    height: 44px;
+    font-size: 0.95rem;
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .key-toggle[aria-pressed='true'] {
+    background: var(--key-op);
+    color: var(--key-op-text);
+    border-color: var(--accent);
+  }
+  .is-scientific .calc, .is-scientific .history { max-width: 480px; }
+  /* More keys: keep the whole calculator on one screen. */
+  .is-scientific .display { min-height: 120px; padding-top: 10px; }
+  .is-scientific .keypad .key { height: 52px; }
+  @media (min-width: 1024px) {
+    .calc-layout.is-scientific { grid-template-columns: minmax(0, 480px) minmax(0, 320px); }
+  }
 
   /* Keypad */
   .keypad {
@@ -234,6 +326,33 @@ const keys: KeyDef[] = [
   const clearHistoryBtn = root.querySelector<HTMLButtonElement>('[data-clear-history]')!;
   const sessionNote = root.querySelector<HTMLElement>('[data-session-note]')!;
   const storageKey = root.dataset.storage!;
+  const scientific = root.dataset.scientific === 'true';
+
+  // Scientific state: angle unit, inverse toggle and previous answer.
+  let angle: 'deg' | 'rad' = 'deg';
+  let inverse = false;
+  let lastAnswer = 0;
+  const angleBtn = root.querySelector<HTMLButtonElement>('[data-angle]');
+  const angleBadge = root.querySelector<HTMLElement>('[data-angle-badge]');
+  const invBtn = root.querySelector<HTMLButtonElement>('[data-inv]');
+  try {
+    if (localStorage.getItem(`${storageKey}:angle`) === 'rad') angle = 'rad';
+  } catch {
+    /* storage blocked: default to degrees */
+  }
+  const evalOptions = () => ({ angle, ans: lastAnswer });
+
+  function renderScientific() {
+    if (!scientific) return;
+    angleBtn!.querySelector('[data-angle-label]')!.textContent = angle === 'deg' ? 'Deg' : 'Rad';
+    angleBtn!.setAttribute('aria-pressed', String(angle === 'rad'));
+    angleBadge!.textContent = angle === 'deg' ? 'DEG' : 'RAD';
+    invBtn!.setAttribute('aria-pressed', String(inverse));
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-inv-label]')) {
+      b.textContent = inverse ? b.dataset.invLabel! : b.dataset.label!;
+      b.setAttribute('aria-label', inverse ? b.dataset.invName! : b.dataset.name!);
+    }
+  }
 
   let state: InputState = emptyState;
   /** Shown after "=": the expression that produced the result. */
@@ -315,7 +434,7 @@ const keys: KeyDef[] = [
         resultEl.textContent = error;
       } else {
         // Preview only once there is an operation (not for a plain number).
-        const p = /[+\-*/%(]/.test(state.expr.replace(/^-/, '')) ? preview(state.expr) : null;
+        const p = /[+\-*/^%!(πℯA]/.test(state.expr.replace(/^-/, '')) ? preview(state.expr, evalOptions()) : null;
         resultEl.textContent = p === null ? '' : `= ${formatNumber(p)}`;
       }
     }
@@ -339,9 +458,12 @@ const keys: KeyDef[] = [
 
   function equals() {
     if (state.expr === '' || state.fresh) return;
-    const expr = state.expr + ')'.repeat(openParenCount(state.expr));
+    let expr = state.expr + ')'.repeat(openParenCount(state.expr));
     try {
-      const result = evaluate(expr);
+      const result = evaluate(expr, evalOptions());
+      // Store "Ans" as its value, so the history entry stays correct later.
+      if (expr.includes('A')) expr = expr.replaceAll('A', lastAnswer < 0 ? `(${lastAnswer})` : String(lastAnswer));
+      lastAnswer = result;
       finalExpr = expr;
       error = null;
       state = { expr: String(result), fresh: true };
@@ -363,7 +485,7 @@ const keys: KeyDef[] = [
   function currentResult(): number | null {
     if (finalExpr !== null) return Number(state.expr);
     if (state.expr === '') return null;
-    return preview(state.expr);
+    return preview(state.expr, evalOptions());
   }
 
   let copyTimer: number | undefined;
@@ -388,7 +510,35 @@ const keys: KeyDef[] = [
 
   // ---------- Events ----------
   root.addEventListener('click', (ev) => {
-    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-key]');
+    const target = ev.target as HTMLElement;
+    if (target.closest('[data-angle]')) {
+      angle = angle === 'deg' ? 'rad' : 'deg';
+      try {
+        localStorage.setItem(`${storageKey}:angle`, angle);
+      } catch {
+        /* not persisted */
+      }
+      renderScientific();
+      render();
+      return;
+    }
+    if (target.closest('[data-inv]')) {
+      inverse = !inverse;
+      renderScientific();
+      return;
+    }
+    const sci = target.closest<HTMLButtonElement>('button[data-seq]');
+    if (sci) {
+      const seq = (inverse && sci.dataset.invSeq) || sci.dataset.seq!;
+      seq.split(',').forEach((key) => press(key as Key));
+      // Inverse applies to one function only, like on a physical calculator.
+      if (inverse && sci.dataset.invSeq) {
+        inverse = false;
+        renderScientific();
+      }
+      return;
+    }
+    const btn = target.closest<HTMLButtonElement>('button[data-key]');
     if (btn) {
       const key = btn.dataset.key!;
       if (key === 'equals') equals();
@@ -428,7 +578,7 @@ const keys: KeyDef[] = [
     // Enter/Space on a focused button should press that button, not "=".
     if ((ev.key === 'Enter' || ev.key === ' ') && target.closest('button, a')) return;
 
-    const key = keyFromKeyboard(ev.key);
+    const key = keyFromKeyboard(ev.key, scientific);
     if (!key) return;
     ev.preventDefault();
     flash(key);
@@ -436,6 +586,8 @@ const keys: KeyDef[] = [
     else press(key);
   });
 
+  lastAnswer = history[0]?.r ?? 0;
   renderHistory();
+  renderScientific();
   render();
 </script>

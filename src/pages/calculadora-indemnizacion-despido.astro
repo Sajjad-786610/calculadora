@@ -1,0 +1,103 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import SeveranceCalculator from '../components/SeveranceCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿La indemnización incluye el finiquito?',
+    a: 'No. El finiquito es otra cantidad: el salario de los días trabajados del mes, las vacaciones no disfrutadas y la parte proporcional de las pagas extra. Se cobra en cualquier tipo de despido, también en el disciplinario procedente.',
+  },
+  {
+    q: '¿Qué salario debo poner?',
+    a: 'El salario bruto que cobrabas en el momento del despido, incluidos los complementos fijos y la parte de las pagas extra. Si cobras en 14 pagas, elige «Al mes (14 pagas)» y la calculadora lo convertirá a salario anual.',
+  },
+  {
+    q: '¿Por qué hay dos cálculos si empecé a trabajar antes de 2012?',
+    a: 'La reforma laboral de febrero de 2012 redujo la indemnización por despido improcedente de 45 a 33 días por año. El tiempo trabajado hasta el 11/02/2012 se sigue calculando a 45 días y el posterior a 33.',
+  },
+  {
+    q: '¿Tributa la indemnización en el IRPF?',
+    a: 'La indemnización obligatoria por ley está exenta de IRPF dentro de los límites que fija la normativa del impuesto. Lo que supere esa cuantía legal o ese límite sí tributa. Consulta tu caso concreto con la Agencia Tributaria o un asesor.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-indemnizacion-despido"
+  title={`Calculadora de indemnización por despido en España | ${site.name}`}
+  description="Calcula la indemnización por despido improcedente, objetivo o fin de contrato temporal según el Estatuto de los Trabajadores, con el cálculo anterior a 2012 y los límites legales."
+  heading="Calculadora de indemnización por despido"
+  intro="Estima cuánto te corresponde por despido improcedente, objetivo o fin de contrato temporal, según el Estatuto de los Trabajadores."
+  structuredData={[faqData]}
+>
+  <SeveranceCalculator slot="tool" />
+
+  <p class="note">
+    <strong>Resultado orientativo.</strong> Tu convenio colectivo o tu contrato pueden mejorar estas cantidades, y un
+    juez puede fijar otras. Antes de firmar o reclamar, consulta con un abogado laboralista, un graduado social o tu
+    sindicato.
+  </p>
+
+  <h2>Cómo se calcula</h2>
+  <p>La fórmula es la misma para todos los tipos; solo cambian los días por año y el límite máximo:</p>
+  <p><code>Indemnización = salario diario × días por año × años trabajados</code></p>
+  <ul>
+    <li><strong>Salario diario:</strong> salario bruto anual ÷ 365.</li>
+    <li><strong>Años trabajados:</strong> se cuentan por meses, y un mes empezado cuenta como mes completo.</li>
+  </ul>
+
+  <table>
+    <thead>
+      <tr><th scope="col">Tipo</th><th scope="col">Días por año</th><th scope="col">Límite</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Despido improcedente</td><td>33</td><td>720 días (24 mensualidades)</td></tr>
+      <tr><td>Improcedente, tiempo trabajado antes del 12/02/2012</td><td>45</td><td>Ver abajo</td></tr>
+      <tr><td>Despido objetivo</td><td>20</td><td>360 días (12 mensualidades)</td></tr>
+      <tr><td>Fin de contrato temporal</td><td>12</td><td>Sin límite</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Contratos anteriores a la reforma de 2012</h3>
+  <p>
+    Si empezaste antes del 12/02/2012 y el despido es improcedente, se suman dos tramos: 45 días por año hasta el
+    11/02/2012 y 33 días por año desde entonces. El total no puede pasar de 720 días, salvo que el primer tramo ya
+    supere esa cifra; en ese caso el límite es lo que salga del primer tramo, con un máximo de 1260 días
+    (42 mensualidades).
+  </p>
+
+  <h3>Ejemplo</h3>
+  <p>
+    Cinco años en la empresa con un salario de 28.000 € brutos al año y despido improcedente:
+    28.000 ÷ 365 = 76,71 € al día; 5 × 33 = 165 días; 165 × 76,71 € ≈ <strong>12.657,53 €</strong>.
+  </p>
+
+  <h3>Qué no incluye</h3>
+  <ul>
+    <li>El finiquito (salario pendiente, vacaciones no disfrutadas y pagas extra).</li>
+    <li>Los salarios de tramitación, que solo se pagan en algunos casos de readmisión.</li>
+    <li>Despidos colectivos (ERE) con acuerdos propios, despidos nulos y relaciones laborales especiales, como el servicio del hogar o la alta dirección.</li>
+    <li>Contratos temporales firmados antes de 2015, que tenían una indemnización menor.</li>
+  </ul>
+  <p class="muted">
+    Si tu antigüedad empieza el último día de un mes, el recuento por meses puede variar en un mes según el criterio
+    que se aplique.
+  </p>
+
+  <h3>Fuente</h3>
+  <p class="muted">
+    <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430" rel="noopener">Estatuto de los Trabajadores
+    (BOE)</a>: artículos 49.1.c, 53.1.b y 56.1, y disposición transitoria undécima. Revisado en octubre de 2026.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

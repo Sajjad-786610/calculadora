@@ -1,0 +1,121 @@
+---
+// Shared template for every calculator page (except the homepage):
+// breadcrumb, H1, short intro, the tool, explanation content, related links.
+import BaseLayout from './BaseLayout.astro';
+import { site } from '../config/site';
+import { calcUrl, categoryOf, findCalculator, liveCalculators } from '../data/calculators';
+
+interface Props {
+  slug: string;
+  title: string; // <title>
+  description: string; // meta description
+  heading: string; // H1
+  intro: string;
+  /** Extra JSON-LD (e.g. FAQPage) — only for content visible on the page. */
+  structuredData?: object[];
+}
+
+const { slug, title, description, heading, intro, structuredData = [] } = Astro.props;
+const calc = findCalculator(slug);
+const category = categoryOf(calc);
+const pageUrl = `${site.url}${calcUrl(calc)}`;
+const related = liveCalculators().filter((c) => c.slug !== slug);
+
+const data = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: heading,
+    url: pageUrl,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    inLanguage: site.locale,
+    isAccessibleForFree: true,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: calc.name, item: pageUrl },
+    ],
+  },
+  ...structuredData,
+];
+---
+
+<BaseLayout title={title} description={description} structuredData={data}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Ruta de navegación">
+      <ol>
+        <li><a href="/">Inicio</a></li>
+        <li><span class="muted">{category.name}</span></li>
+        <li aria-current="page">{calc.name}</li>
+      </ol>
+    </nav>
+  </div>
+
+  <section class="tool container">
+    <h1>{heading}</h1>
+    <p class="lead muted">{intro}</p>
+    <slot name="tool" />
+  </section>
+
+  <div class="section container content">
+    <slot />
+  </div>
+
+  {related.length > 0 && (
+    <section class="section container" aria-labelledby="relacionadas">
+      <h2 id="relacionadas">Otras calculadoras</h2>
+      <ul class="related">
+        {related.map((c) => <li><a href={calcUrl(c)}>{c.name}</a></li>)}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 16px 0 0;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  .breadcrumb li + li::before { content: '/'; margin-right: 6px; color: var(--border); }
+  .breadcrumb a { display: inline-block; padding-block: 4px; }
+  .tool { padding-block: 8px 48px; text-align: center; }
+  .tool h1 { margin-bottom: 6px; }
+  .lead { margin: 0 auto 20px; max-width: 60ch; }
+  .content { max-width: 72ch; margin-inline: auto; }
+  .content :global(h2) { margin-top: 8px; }
+  .content :global(h3) { margin-top: 28px; }
+  .content :global(table) { margin-block: 12px 20px; }
+  .content :global(.note) {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    padding: 14px 16px;
+  }
+  .related {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .related a {
+    display: inline-block;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    text-decoration: none;
+  }
+  .related a:hover { border-color: var(--accent); }
+</style>

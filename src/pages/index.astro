@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Calculator from '../components/Calculator.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const title = `Calculadora online gratis, rápida y fácil | ${site.name}`;
+const description =
+  'Calculadora online con paréntesis, porcentajes, historial y teclado. Funciona en móvil y ordenador, sin registro y sin enviar tus datos.';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Respeta el orden de las operaciones?',
+    a: 'Sí. Primero resuelve los paréntesis, después las multiplicaciones y divisiones, y por último las sumas y restas, de izquierda a derecha. Por ejemplo, 2 + 3 × 4 da 14.',
+  },
+  {
+    q: '¿Puedo usar el punto o la coma para los decimales?',
+    a: 'Sí. Con el teclado puedes pulsar el punto o la coma. La calculadora siempre muestra la coma decimal, como es habitual en España.',
+  },
+  {
+    q: '¿Qué pasa si olvido cerrar un paréntesis?',
+    a: 'Al pulsar = se cierran automáticamente los paréntesis que falten. El resultado provisional que ves mientras escribes ya los tiene en cuenta.',
+  },
+  {
+    q: '¿Se guardan mis cálculos?',
+    a: 'Tus últimos 20 cálculos se guardan solo en este navegador para que puedas reutilizarlos. No se envían a ningún servidor y puedes borrarlos con «Borrar historial».',
+  },
+];
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `Calculadora online — ${site.name}`,
+    url: `${site.url}/`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Cualquiera (navegador web)',
+    inLanguage: site.locale,
+    isAccessibleForFree: true,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <section class="hero container">
+    <h1>Calculadora online</h1>
+    <p class="lead muted">
+      Suma, resta, multiplica y divide con paréntesis y porcentajes. Funciona también con el teclado.
+    </p>
+    <Calculator />
+  </section>
+
+  <section class="section container" id="como-funciona" aria-labelledby="como-funciona-titulo">
+    <h2 id="como-funciona-titulo">Cómo funciona</h2>
+    <div class="how">
+      <div>
+        <p class="section-intro">
+          Escribe la operación con los botones o el teclado. Mientras escribes verás el resultado provisional; pulsa
+          <kbd>=</kbd> o <kbd>Intro</kbd> para confirmarlo y guardarlo en el historial. Si sigues con un operador,
+          continúas desde el último resultado.
+        </p>
+
+        <h3>Porcentajes</h3>
+        <p>El símbolo % se comporta como en una calculadora de mesa:</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Operación</th><th scope="col">Resultado</th><th scope="col">Qué calcula</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>200 + 10%</code></td><td>220</td><td>200 más el 10 % de 200</td></tr>
+            <tr><td><code>200 − 10%</code></td><td>180</td><td>200 menos el 10 % de 200</td></tr>
+            <tr><td><code>200 × 10%</code></td><td>20</td><td>el 10 % de 200</td></tr>
+            <tr><td><code>50%</code></td><td>0,5</td><td>50 dividido entre 100</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <h3>Atajos de teclado</h3>
+        <table>
+          <thead>
+            <tr><th scope="col">Tecla</th><th scope="col">Acción</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><kbd>0</kbd>–<kbd>9</kbd>, <kbd>,</kbd> o <kbd>.</kbd></td><td>Números y decimales</td></tr>
+            <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></td><td>Operaciones</td></tr>
+            <tr><td><kbd>(</kbd> <kbd>)</kbd> <kbd>%</kbd></td><td>Paréntesis y porcentaje</td></tr>
+            <tr><td><kbd>Intro</kbd> o <kbd>=</kbd></td><td>Calcular</td></tr>
+            <tr><td><kbd>Retroceso</kbd></td><td>Borrar el último carácter</td></tr>
+            <tr><td><kbd>Esc</kbd> o <kbd>Supr</kbd></td><td>Borrar todo</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Copiar el resultado</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Precisión</h3>
+        <p class="muted">
+          Los resultados se muestran con hasta 12 cifras significativas, así que 0,1 + 0,2 da 0,3. Los números muy
+          grandes o muy pequeños aparecen en notación científica (por ejemplo, 1,5e+20).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section container" id="calculadoras" aria-labelledby="calculadoras-titulo">
+    <h2 id="calculadoras-titulo">Más calculadoras</h2>
+    <p class="section-intro muted">
+      Iremos añadiendo calculadoras específicas, una a una y solo cuando resuelvan una necesidad concreta.
+    </p>
+    <CategoryGrid />
+  </section>
+
+  <section class="section container" id="preguntas" aria-labelledby="preguntas-titulo">
+    <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+    <Faq items={faq} />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero { padding-block: 28px 48px; text-align: center; }
+  .hero h1 { margin-bottom: 6px; }
+  .lead { margin: 0 auto 24px; max-width: 46ch; }
+  .how { display: grid; gap: 32px; }
+  .how h3 { margin-top: 24px; }
+  .how table { margin-bottom: 8px; }
+  @media (min-width: 900px) {
+    .how { grid-template-columns: 1fr 1fr; gap: 48px; }
+  }
+  @media (max-width: 480px) {
+    .hero { padding-top: 20px; }
+    .lead { margin-bottom: 16px; }
+  }
+</style>

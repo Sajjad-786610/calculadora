@@ -1,0 +1,62 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site';
+import { t } from '../i18n';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Hide from search engines (e.g. legal pages with pending content). */
+  noindex?: boolean;
+  /** JSON-LD objects, only when they describe visible content. */
+  structuredData?: object[];
+}
+
+const { title, description, noindex = false, structuredData = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const lang = site.locale;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.ogLocale} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+
+    {structuredData.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
+
+    <!-- Apply the saved theme before first paint to avoid a flash. -->
+    <script is:inline define:vars={{ key: `${site.storagePrefix}:theme` }}>
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">{t.nav.skipToContent}</a>
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

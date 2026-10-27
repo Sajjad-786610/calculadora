@@ -1,0 +1,16 @@
+---
+import TextPageLayout from '../layouts/TextPageLayout.astro';
+import { site } from '../config/site';
+---
+
+<TextPageLayout
+  title={`Aviso legal | ${site.name}`}
+  description={`Aviso legal e información del titular de ${site.name}.`}
+  heading="Aviso legal"
+  noindex
+>
+  <!-- TBD: owner details and legal text must be provided by the site owner (LSSI-CE). -->
+  <p class="pending">
+    Esta página está pendiente de completar con los datos del titular del sitio web.
+  </p>
+</TextPageLayout>

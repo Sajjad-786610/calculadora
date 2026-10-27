@@ -1,0 +1,440 @@
+---
+import { site } from '../config/site';
+import { t } from '../i18n';
+
+const k = t.calc.keys;
+// Keypad layout: [label, key, accessible name, style]
+type KeyDef = [string, string, string | null, 'num' | 'op' | 'fn' | 'eq'];
+const keys: KeyDef[] = [
+  ['C', 'clear', k.clear, 'fn'],
+  ['(', '(', k.openParen, 'fn'],
+  [')', ')', k.closeParen, 'fn'],
+  ['÷', '/', k.divide, 'op'],
+  ['7', '7', null, 'num'],
+  ['8', '8', null, 'num'],
+  ['9', '9', null, 'num'],
+  ['×', '*', k.multiply, 'op'],
+  ['4', '4', null, 'num'],
+  ['5', '5', null, 'num'],
+  ['6', '6', null, 'num'],
+  ['−', '-', k.subtract, 'op'],
+  ['1', '1', null, 'num'],
+  ['2', '2', null, 'num'],
+  ['3', '3', null, 'num'],
+  ['+', '+', k.add, 'op'],
+  ['%', '%', k.percent, 'fn'],
+  ['0', '0', null, 'num'],
+  [',', '.', k.decimal, 'num'],
+  ['=', 'equals', k.equals, 'eq'],
+];
+---
+
+<div class="calc-layout" data-storage={`${site.storagePrefix}:history`}>
+  <section class="calc" aria-label={t.calc.regionLabel}>
+    <div class="display">
+      <div class="expr" data-expr aria-label={t.calc.expressionLabel} role="textbox" aria-readonly="true">
+        <span class="placeholder">{t.calc.placeholder}</span>
+      </div>
+      <div class="result" data-result aria-label={t.calc.resultLabel}></div>
+      <div class="tools">
+        <button type="button" class="tool" data-copy aria-label={t.calc.copy} title={t.calc.copy}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="tool-text" data-copy-text>{t.calc.copy}</span>
+        </button>
+        <button type="button" class="tool" data-key="backspace" aria-label={k.backspace} title={k.backspace}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5h10.5A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H9l-6-7 6-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="keypad" role="group" aria-label={t.calc.keypadLabel}>
+      {keys.map(([label, key, name, kind]) => (
+        <button type="button" class={`key key-${kind}`} data-key={key} aria-label={name ?? undefined}>
+          {label}
+        </button>
+      ))}
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-status></p>
+  </section>
+
+  <aside class="history" aria-labelledby="historial-titulo">
+    <div class="history-head">
+      <h2 id="historial-titulo">{t.history.title}</h2>
+      <button type="button" class="link-btn" data-clear-history hidden>{t.history.clear}</button>
+    </div>
+    <p class="muted empty" data-history-empty>{t.history.empty}</p>
+    <ol class="history-list" data-history-list></ol>
+    <p class="muted small" data-session-note hidden>{t.history.sessionOnly}</p>
+  </aside>
+</div>
+
+<style>
+  .calc-layout {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .calc-layout { grid-template-columns: minmax(0, 440px) minmax(0, 340px); justify-content: center; gap: 28px; }
+  }
+
+  .calc {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow);
+    padding: 14px;
+  }
+
+  /* Display */
+  .display {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'expr expr' 'result result' 'tools tools';
+    background: var(--surface-2);
+    border-radius: var(--radius-m);
+    padding: 14px 16px 8px;
+    margin-bottom: 14px;
+    min-height: 148px;
+  }
+  .expr, .result {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .expr { grid-area: expr; font-size: 2rem; line-height: 1.25; min-height: 2.5rem; font-weight: 500; }
+  .result { grid-area: result; font-size: 1.15rem; min-height: 1.75rem; color: var(--text-muted); }
+  .placeholder { color: var(--text-muted); }
+  /* After "=": the result becomes the main line. */
+  .display.is-final .expr { font-size: 1.1rem; color: var(--text-muted); font-weight: 400; min-height: 1.75rem; }
+  .display.is-final .result { font-size: 2.25rem; color: var(--text); font-weight: 600; min-height: 2.75rem; }
+  .display.is-error .result { color: var(--error); font-size: 1rem; white-space: normal; }
+
+  .tools {
+    grid-area: tools;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .tool:hover { color: var(--text); background: var(--key-hover); }
+
+  /* Keypad */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .key {
+    height: 60px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    background: var(--key);
+    font-size: 1.4rem;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: background-color 80ms, transform 80ms;
+  }
+  .key:hover { background: var(--key-hover); }
+  .key:active, .key.is-pressed { transform: scale(0.97); }
+  .key-fn { background: var(--surface-2); color: var(--text-muted); font-size: 1.2rem; }
+  .key-op { background: var(--key-op); color: var(--key-op-text); border-color: transparent; }
+  .key-eq { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+  .key-eq:hover { background: var(--accent-strong); }
+  @media (max-width: 360px) {
+    .key { height: 54px; }
+  }
+
+  /* History */
+  .history {
+    width: 100%;
+    max-width: 440px;
+    margin-inline: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 16px;
+  }
+  .history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .history h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .link-btn {
+    border: 0; background: none; color: var(--accent); cursor: pointer;
+    padding: 8px 4px; font-size: 0.9rem;
+  }
+  .link-btn:hover { text-decoration: underline; }
+  .empty, .small { font-size: 0.9rem; margin: 0; }
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .history-list :global(button) {
+    display: block;
+    width: 100%;
+    text-align: right;
+    padding: 10px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    background: none;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0;
+  }
+  .history-list :global(button:hover) { background: var(--surface-2); }
+  .history-list :global(.h-expr) { display: block; color: var(--text-muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+  .history-list :global(.h-result) { display: block; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; }
+</style>
+
+<script>
+  import { t } from '../i18n';
+  import { CalcError, evaluate, openParenCount, preview } from '../lib/calc/engine';
+  import { formatExpression, formatNumber } from '../lib/calc/format';
+  import { applyKey, emptyState, keyFromKeyboard, type InputState, type Key } from '../lib/calc/input';
+
+  const HISTORY_MAX = 20;
+
+  interface HistoryItem {
+    e: string; // canonical expression
+    r: number; // result
+  }
+
+  const root = document.querySelector<HTMLElement>('.calc-layout')!;
+  const display = root.querySelector<HTMLElement>('.display')!;
+  const exprEl = root.querySelector<HTMLElement>('[data-expr]')!;
+  const resultEl = root.querySelector<HTMLElement>('[data-result]')!;
+  const statusEl = root.querySelector<HTMLElement>('[data-status]')!;
+  const copyText = root.querySelector<HTMLElement>('[data-copy-text]')!;
+  const listEl = root.querySelector<HTMLOListElement>('[data-history-list]')!;
+  const emptyEl = root.querySelector<HTMLElement>('[data-history-empty]')!;
+  const clearHistoryBtn = root.querySelector<HTMLButtonElement>('[data-clear-history]')!;
+  const sessionNote = root.querySelector<HTMLElement>('[data-session-note]')!;
+  const storageKey = root.dataset.storage!;
+
+  let state: InputState = emptyState;
+  /** Shown after "=": the expression that produced the result. */
+  let finalExpr: string | null = null;
+  let error: string | null = null;
+  let history: HistoryItem[] = loadHistory();
+
+  // ---------- History storage (works without storage, just not persisted) ----------
+  function loadHistory(): HistoryItem[] {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((i): i is HistoryItem => typeof i?.e === 'string' && typeof i?.r === 'number')
+        .slice(0, HISTORY_MAX);
+    } catch {
+      sessionNote.hidden = false;
+      return [];
+    }
+  }
+
+  function saveHistory() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(history));
+    } catch {
+      sessionNote.hidden = false;
+    }
+  }
+
+  function renderHistory() {
+    listEl.replaceChildren(
+      ...history.map((item) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const exprText = formatExpression(item.e);
+        const resultText = formatNumber(item.r);
+        btn.setAttribute('aria-label', `${t.history.reuse} ${exprText} = ${resultText}`);
+        const e = document.createElement('span');
+        e.className = 'h-expr';
+        e.textContent = `${exprText} =`;
+        const r = document.createElement('span');
+        r.className = 'h-result';
+        r.textContent = resultText;
+        btn.append(e, r);
+        btn.addEventListener('click', () => {
+          state = { expr: item.e, fresh: false };
+          finalExpr = null;
+          error = null;
+          render();
+        });
+        li.append(btn);
+        return li;
+      }),
+    );
+    emptyEl.hidden = history.length > 0;
+    clearHistoryBtn.hidden = history.length === 0;
+  }
+
+  // ---------- Display ----------
+  function render() {
+    display.classList.toggle('is-final', finalExpr !== null);
+    display.classList.toggle('is-error', error !== null);
+
+    if (finalExpr !== null) {
+      exprEl.textContent = `${formatExpression(finalExpr)} =`;
+      resultEl.textContent = formatNumber(Number(state.expr));
+    } else {
+      if (state.expr === '') {
+        const ph = document.createElement('span');
+        ph.className = 'placeholder';
+        ph.textContent = t.calc.placeholder;
+        exprEl.replaceChildren(ph);
+      } else {
+        exprEl.textContent = formatExpression(state.expr);
+      }
+      if (error) {
+        resultEl.textContent = error;
+      } else {
+        // Preview only once there is an operation (not for a plain number).
+        const p = /[+\-*/%(]/.test(state.expr.replace(/^-/, '')) ? preview(state.expr) : null;
+        resultEl.textContent = p === null ? '' : `= ${formatNumber(p)}`;
+      }
+    }
+    // Keep the end of long expressions visible.
+    exprEl.scrollLeft = exprEl.scrollWidth;
+  }
+
+  function announce(msg: string) {
+    statusEl.textContent = '';
+    // Small delay so screen readers notice repeated identical messages.
+    requestAnimationFrame(() => (statusEl.textContent = msg));
+  }
+
+  // ---------- Actions ----------
+  function press(key: Key) {
+    if (finalExpr !== null) finalExpr = null;
+    error = null;
+    state = applyKey(state, key);
+    render();
+  }
+
+  function equals() {
+    if (state.expr === '' || state.fresh) return;
+    const expr = state.expr + ')'.repeat(openParenCount(state.expr));
+    try {
+      const result = evaluate(expr);
+      finalExpr = expr;
+      error = null;
+      state = { expr: String(result), fresh: true };
+      if (history[0]?.e !== expr) {
+        history = [{ e: expr, r: result }, ...history].slice(0, HISTORY_MAX);
+        saveHistory();
+        renderHistory();
+      }
+      render();
+      announce(`${t.calc.resultLabel}: ${formatNumber(result)}`);
+    } catch (e) {
+      error = e instanceof CalcError ? t.calc.errors[e.code] : t.calc.errors.INVALID;
+      render();
+      announce(error);
+    }
+  }
+
+  /** The value that "Copiar" copies: the result, or the live preview. */
+  function currentResult(): number | null {
+    if (finalExpr !== null) return Number(state.expr);
+    if (state.expr === '') return null;
+    return preview(state.expr);
+  }
+
+  let copyTimer: number | undefined;
+  async function copy() {
+    const value = currentResult();
+    let msg: string;
+    if (value === null) {
+      msg = t.calc.nothingToCopy;
+    } else {
+      try {
+        await navigator.clipboard.writeText(formatNumber(value));
+        msg = t.calc.copied;
+      } catch {
+        msg = t.calc.copyFailed;
+      }
+    }
+    copyText.textContent = msg;
+    announce(msg);
+    clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => (copyText.textContent = t.calc.copy), 1600);
+  }
+
+  // ---------- Events ----------
+  root.addEventListener('click', (ev) => {
+    const btn = (ev.target as HTMLElement).closest<HTMLButtonElement>('button[data-key]');
+    if (btn) {
+      const key = btn.dataset.key!;
+      if (key === 'equals') equals();
+      else press(key as Key);
+      return;
+    }
+    if ((ev.target as HTMLElement).closest('[data-copy]')) copy();
+  });
+
+  clearHistoryBtn.addEventListener('click', () => {
+    history = [];
+    saveHistory();
+    renderHistory();
+  });
+
+  function flash(key: string) {
+    const btn = root.querySelector<HTMLButtonElement>(`.keypad [data-key="${CSS.escape(key)}"]`);
+    if (!btn) return;
+    btn.classList.add('is-pressed');
+    setTimeout(() => btn.classList.remove('is-pressed'), 90);
+  }
+
+  document.addEventListener('keydown', (ev) => {
+    const target = ev.target as HTMLElement;
+    if (target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+    if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'c') {
+      // Only take over Ctrl+C when nothing is selected on the page.
+      if (!window.getSelection()?.toString()) {
+        ev.preventDefault();
+        copy();
+      }
+      return;
+    }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+
+    // Enter/Space on a focused button should press that button, not "=".
+    if ((ev.key === 'Enter' || ev.key === ' ') && target.closest('button, a')) return;
+
+    const key = keyFromKeyboard(ev.key);
+    if (!key) return;
+    ev.preventDefault();
+    flash(key);
+    if (key === 'equals') equals();
+    else press(key);
+  });
+
+  renderHistory();
+  render();
+</script>

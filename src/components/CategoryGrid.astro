@@ -1,0 +1,56 @@
+---
+import { calculatorsIn, calcUrl, categories } from '../data/calculators';
+import { t } from '../i18n';
+---
+
+<ul class="grid">
+  {categories.map((cat) => (
+    <li class="card">
+      <h3>{cat.name}</h3>
+      <p class="muted desc">{cat.description}</p>
+      <ul class="items">
+        {calculatorsIn(cat.id).map((c) => (
+          <li>
+            {c.status === 'live' ? (
+              <a href={calcUrl(c)}>{c.name}</a>
+            ) : (
+              <span class="planned">
+                {c.name} <span class="badge">{t.common.comingSoon}</span>
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .grid {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    padding: 18px;
+  }
+  .card h3 { margin-bottom: 4px; }
+  .desc { font-size: 0.9rem; margin-bottom: 12px; }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 0.95rem; }
+  .planned { color: var(--text-muted); }
+  .badge {
+    font-size: 0.75rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-left: 4px;
+    white-space: nowrap;
+  }
+</style>

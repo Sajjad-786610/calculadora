@@ -1,0 +1,77 @@
+---
+import { site } from '../config/site';
+import { t } from '../i18n';
+import ThemeToggle from './ThemeToggle.astro';
+
+const isHome = Astro.url.pathname === '/';
+const base = isHome ? '' : '/';
+const links = [
+  { href: `${base}#como-funciona`, label: t.nav.howItWorks },
+  { href: `${base}#calculadoras`, label: t.nav.calculators },
+  { href: `${base}#preguntas`, label: t.nav.faq },
+];
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a class="brand" href="/" aria-label={`${site.name}, inicio`}>
+      <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+        <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor" />
+        <path d="M9 12h6M12 9v6M18 12h6M9 21h6M18 19.5h6M18 22.5h6" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label={t.nav.label}>
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 60px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--text);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .logo { color: var(--accent); }
+  nav { margin-left: auto; }
+  ul {
+    display: flex;
+    gap: 4px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: var(--radius-s);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  nav a:hover { color: var(--text); background: var(--surface-2); }
+  /* On small phones the page is short enough to scroll; keep only the essentials. */
+  @media (max-width: 560px) {
+    nav { display: none; }
+    .bar :global(.theme-toggle) { margin-left: auto; }
+  }
+</style>

@@ -1,0 +1,18 @@
+---
+import TextPageLayout from '../layouts/TextPageLayout.astro';
+import { site } from '../config/site';
+---
+
+<TextPageLayout
+  title={`Política de cookies | ${site.name}`}
+  description={`Información sobre el uso de cookies en ${site.name}.`}
+  heading="Política de cookies"
+  noindex
+>
+  <p>
+    Actualmente este sitio no utiliza cookies ni herramientas de analítica o publicidad. Solo usa el almacenamiento
+    local del navegador para guardar tu historial de cálculos y el tema elegido.
+  </p>
+  <!-- TBD: legal review by the owner before publishing. -->
+  <p class="pending">Pendiente de revisión legal por parte del titular del sitio.</p>
+</TextPageLayout>

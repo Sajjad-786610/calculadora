@@ -1,0 +1,22 @@
+---
+import TextPageLayout from '../layouts/TextPageLayout.astro';
+import { site } from '../config/site';
+---
+
+<TextPageLayout
+  title={`Política de privacidad | ${site.name}`}
+  description={`Cómo trata ${site.name} la información al usar la calculadora.`}
+  heading="Política de privacidad"
+  noindex
+>
+  <h2>Qué datos usa la calculadora</h2>
+  <p>
+    Las operaciones se calculan en tu navegador y no se envían a ningún servidor. Para que puedas reutilizar tus
+    cálculos, los últimos 20 y tu preferencia de tema claro u oscuro se guardan en el almacenamiento local de tu
+    navegador. Puedes borrarlos con «Borrar historial» o desde la configuración del navegador.
+  </p>
+  <!-- TBD: controller identity, contact and full GDPR/LOPDGDD text must be provided by the owner. -->
+  <p class="pending">
+    Pendiente de completar: identidad y datos de contacto del responsable, y el resto de información legal.
+  </p>
+</TextPageLayout>

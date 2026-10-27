@@ -1,0 +1,13 @@
+---
+import TextPageLayout from '../layouts/TextPageLayout.astro';
+import { site } from '../config/site';
+---
+
+<TextPageLayout
+  title={`Página no encontrada | ${site.name}`}
+  description="La página que buscas no existe."
+  heading="Página no encontrada"
+  noindex
+>
+  <p>La dirección no existe o ha cambiado. <a href="/">Volver a la calculadora</a>.</p>
+</TextPageLayout>

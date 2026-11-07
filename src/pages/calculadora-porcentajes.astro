@@ -1,0 +1,87 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import PercentageCalculator from '../components/PercentageCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se calcula el porcentaje de descuento?',
+    a: 'Resta el precio final al precio original, divide el resultado entre el precio original y multiplica por 100. Si algo costaba 50 € y ahora cuesta 40 €, el descuento es (50 − 40) ÷ 50 × 100 = 20 %.',
+  },
+  {
+    q: '¿Cómo se calcula un aumento porcentual?',
+    a: 'Resta el valor inicial al valor final, divide entre el valor inicial y multiplica por 100. Pasar de 80 a 100 es un aumento de (100 − 80) ÷ 80 × 100 = 25 %.',
+  },
+  {
+    q: 'Si un precio sube un 10 % y luego baja un 10 %, ¿vuelve al precio original?',
+    a: 'No. 100 € con una subida del 10 % pasan a 110 €, y una bajada del 10 % sobre 110 € deja el precio en 99 €. Cada porcentaje se aplica sobre la cantidad que hay en ese momento.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-porcentajes"
+  title={`Calculadora de porcentajes: calcula el % de una cantidad | ${site.name}`}
+  description="Calcula el porcentaje de una cantidad, qué porcentaje representa un número, aumentos, descuentos y variaciones. Con la operación paso a paso en cada caso."
+  heading="Calculadora de porcentajes"
+  intro="Cinco cálculos de porcentajes en una página. Escribe los números y verás el resultado con la operación paso a paso."
+  structuredData={[faqData]}
+>
+  <PercentageCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para calcular el <strong>X % de una cantidad</strong>, multiplica la cantidad por X y divide entre 100: el 15 % de
+      200 es 200 × 15 ÷ 100 = 30.
+    </p>
+    <p>
+      Para saber <strong>qué porcentaje</strong> es un número de otro, divide la parte entre el total y multiplica por
+      100: 30 de 200 es el 15 %.
+    </p>
+  </Fragment>
+
+  <h2>Fórmulas de porcentajes</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Pregunta</th><th scope="col">Fórmula</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>¿Cuánto es el p % de x?</td><td>x × p ÷ 100</td><td>15 % de 200 = 30</td></tr>
+      <tr><td>¿Qué porcentaje es a de b?</td><td>a ÷ b × 100</td><td>30 de 200 = 15 %</td></tr>
+      <tr><td>¿Cuánto ha cambiado de a a b?</td><td>(b − a) ÷ a × 100</td><td>De 80 a 100 = +25 %</td></tr>
+      <tr><td>x más o menos un p %</td><td>x × (1 ± p ÷ 100)</td><td>200 − 15 % = 170</td></tr>
+      <tr><td>x es el p % de ¿cuánto?</td><td>x × 100 ÷ p</td><td>30 es el 15 % de 200</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Descuentos y subidas de precio</h2>
+  <p>
+    Para aplicar un descuento, multiplica el precio por lo que queda después del descuento: un 15 % de descuento sobre
+    80 € es 80 × 0,85 = 68 €. Para una subida, multiplica por 1 más el porcentaje: 80 € con una subida del 5 % son
+    80 × 1,05 = 84 €.
+  </p>
+  <p>
+    Dos descuentos seguidos no se suman. Un 20 % y después un 10 % sobre 100 € dejan el precio en 72 €, lo que equivale
+    a un 28 % de descuento, no a un 30 %.
+  </p>
+
+  <h3>Porcentaje y puntos porcentuales</h3>
+  <p>
+    Si un tipo de interés pasa del 2 % al 3 %, ha subido <strong>1 punto porcentual</strong>, pero en términos relativos
+    ha aumentado un <strong>50 %</strong>. Conviene no confundir las dos cosas al comparar tipos, impuestos o encuestas.
+  </p>
+  <p>
+    Para añadir o quitar el IVA de un precio, usa la <a href="/calculadora-iva/">calculadora de IVA</a>. Si prefieres
+    escribir la operación completa, la <a href="/">calculadora básica</a> también tiene tecla de porcentaje.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

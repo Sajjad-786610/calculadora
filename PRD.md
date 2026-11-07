@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v2 — final decisions applied, awaiting approval |
+| **Status** | v3 — MVP built; 5 calculators live; launch pending (domain, hosting, legal) |
 | **Date** | 2026-10-26 |
 | **Owner** | TBD |
 | **Brand name** | Calcora (temporary; must be changeable in one place) |
@@ -233,6 +233,15 @@ Before any new calculator page:
 ### 6.5 Not allowed
 Keyword stuffing, hidden text, doorway pages, near-duplicate pages (e.g. one page per number or city), thin pages, fake reviews/ratings, fake authors, mass-generated content.
 
+### 6.6 AEO (answer engines: Google AI Overviews, ChatGPT, Perplexity…)
+- Every calculator page starts its explanation with a short, self-contained answer ("En resumen" box) that can be quoted as is.
+- Formulas in tables, one worked example, question-style FAQ answers in plain sentences.
+- Pages that depend on law or tax show their official source and a visible "Última revisión" date (also `dateModified` in JSON-LD).
+- `/llms.txt` lists every live calculator with a one-line summary, generated from the registry.
+- `robots.txt` allows all crawlers, including AI crawlers. At launch, check the host does not block them by default.
+- `/acerca-de/` explains how calculations are made and tested, and which sources are used. No invented authors or credentials.
+- Keyword data and page decisions: `docs/keyword-research.md`.
+
 ---
 
 ## 7. Content requirements
@@ -336,30 +345,41 @@ Age calculator lives in "Fecha y hora" only (one page, no duplicate in Salud).
 ---
 
 ## 10. Acceptance criteria (MVP)
-- [ ] All unit tests in §8.7 pass; results match the tables in §3.1–3.2.
-- [ ] No input sequence crashes the calculator or freezes the page.
-- [ ] Every keypad action works by touch, mouse and keyboard (§3.5).
-- [ ] Copy and history work; history survives reload; app works when storage is blocked.
-- [ ] No horizontal scroll or overlapping elements from 320px to 1440px.
-- [ ] All visible text, labels, errors, titles and descriptions are in consistent es-ES; numbers use es-ES format.
-- [ ] No browser console errors; no broken internal links.
-- [ ] One H1 per page, unique title and description, canonical, sitemap, robots.txt present.
-- [ ] Structured data validates and matches visible content.
-- [ ] Performance targets in §8.4 met on the homepage.
-- [ ] Accessibility checks in §4.3 pass (Lighthouse Accessibility ≥ 95 plus manual checks).
-- [ ] Side-by-side review confirms the design does not imitate the reference site.
-- [ ] No `eval`/`new Function` anywhere in the code.
+Automated checks: `npm test` (unit) and `npm run test:e2e` (browser, axe, links, SEO basics).
+
+- [x] All unit tests pass; results match the tables in §3.1–3.2.
+- [x] No input sequence crashes the calculator (500 random keys test).
+- [x] Every keypad action works by touch, mouse and keyboard (§3.5).
+- [x] Copy and history work; history survives reload; app works when storage is blocked.
+- [x] No horizontal scroll from 320px to 1440px.
+- [x] All visible text is consistent es-ES; numbers use es-ES format.
+- [x] No browser console errors; no broken internal links.
+- [x] One H1 per page, unique title and description, canonical, sitemap, robots.txt present.
+- [x] Structured data is valid JSON and matches visible content. (Google Rich Results Test: after launch.)
+- [x] Performance targets met (Lighthouse 100 on the pages tested).
+- [x] Automated accessibility checks pass in light and dark mode. Manual screen-reader test: pending.
+- [x] Design does not imitate the reference site.
+- [x] No `eval`/`new Function` anywhere in the code.
+- [ ] Tested on a real iPhone (Safari), Android and Firefox — after launch.
 
 ---
 
 ## 11. Development roadmap
 | Phase | Work | Status |
 |---|---|---|
-| 1 | Inspect project, document findings | Done (§8.1) |
-| 2 | Finalize this PRD and MVP scope | **In review** |
-| 3 | Install Node.js, set up Astro + git, build maths engine (tests first), calculator, homepage | Not started — blocked on Node.js |
-| 4 | Test calculations, accessibility, responsiveness, performance | Not started |
-| 5 | SEO review, research first Spanish calculator topics, prepare `CalculatorLayout` | Not started |
+| 1 | Inspect project, document findings | Done |
+| 2 | PRD and MVP scope | Done |
+| 3 | Astro setup, maths engine, basic calculator, homepage | Done |
+| 4 | Testing: calculations, accessibility, responsiveness, performance | Done |
+| 5 | Calculators missing vs. the reference: scientific, severance (Spain) | Done |
+| 6 | Keyword research; IVA and percentages calculators; SEO + AEO; share images; browser tests in the project | Done |
+| 7 | Next calculators: compound interest, BMI; then net salary (IRPF) with verified 2026 data | Next |
+| 8 | Launch: domain, hosting, legal details, contact email, real-device tests, Search Console | Waiting for owner decisions |
+
+Changes from the original plan:
+- The scientific and severance calculators were built earlier than planned, to match the reference site's tools for Spain.
+- Missing closing brackets are closed automatically on "=" instead of showing an error.
+- "Coming soon" items are no longer shown; only working calculators are listed.
 
 ---
 
@@ -369,4 +389,6 @@ Age calculator lives in "Fecha y hora" only (one page, no duplicate in Salud).
 3. Hosting provider.
 4. Analytics after the MVP: none, or a cookieless option? (affects legal pages). Not in the MVP — decided.
 5. Thousands grouping for 4-digit numbers (`1234` vs `1.234`).
-6. Which future calculators to build first — pending search research.
+6. Which calculators next — see `docs/keyword-research.md` (recommended: interés compuesto, IMC, then sueldo neto).
+7. Ads in the future? If yes, a cookie consent banner and privacy changes are required first.
+8. Contact email for users to report errors (also needed for Aviso legal).

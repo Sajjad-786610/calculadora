@@ -1,9 +1,11 @@
 ---
 // Shared template for every calculator page (except the homepage):
-// breadcrumb, H1, short intro, the tool, explanation content, related links.
+// breadcrumb, H1, intro, the tool, a short direct answer, explanation,
+// review date and related calculators.
 import BaseLayout from './BaseLayout.astro';
+import CategoryGrid from '../components/CategoryGrid.astro';
 import { site } from '../config/site';
-import { calcUrl, categoryOf, findCalculator, liveCalculators } from '../data/calculators';
+import { calcUrl, categoryOf, findCalculator, formatReviewDate } from '../data/calculators';
 
 interface Props {
   slug: string;
@@ -19,18 +21,23 @@ const { slug, title, description, heading, intro, structuredData = [] } = Astro.
 const calc = findCalculator(slug);
 const category = categoryOf(calc);
 const pageUrl = `${site.url}${calcUrl(calc)}`;
-const related = liveCalculators().filter((c) => c.slug !== slug);
+const hasAnswer = Astro.slots.has('answer');
 
 const data = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
     name: heading,
+    description,
     url: pageUrl,
-    applicationCategory: 'UtilitiesApplication',
+    applicationCategory: category.id === 'finanzas' ? 'FinanceApplication' : 'UtilitiesApplication',
     operatingSystem: 'Cualquiera (navegador web)',
+    browserRequirements: 'Requiere JavaScript',
     inLanguage: site.locale,
     isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    publisher: { '@type': 'Organization', name: site.name, url: `${site.url}/` },
+    ...(calc.reviewed && { dateModified: calc.reviewed }),
   },
   {
     '@context': 'https://schema.org',
@@ -44,7 +51,7 @@ const data = [
 ];
 ---
 
-<BaseLayout title={title} description={description} structuredData={data}>
+<BaseLayout title={title} description={description} structuredData={data} ogImage={`/og/${slug}.png`}>
   <div class="container">
     <nav class="breadcrumb" aria-label="Ruta de navegación">
       <ol>
@@ -62,17 +69,23 @@ const data = [
   </section>
 
   <div class="section container content">
+    {hasAnswer && (
+      <div class="answer">
+        <slot name="answer" />
+      </div>
+    )}
     <slot />
+    {calc.reviewed && (
+      <p class="reviewed muted">
+        Última revisión: <time datetime={calc.reviewed}>{formatReviewDate(calc.reviewed)}</time>.
+      </p>
+    )}
   </div>
 
-  {related.length > 0 && (
-    <section class="section container" aria-labelledby="relacionadas">
-      <h2 id="relacionadas">Otras calculadoras</h2>
-      <ul class="related">
-        {related.map((c) => <li><a href={calcUrl(c)}>{c.name}</a></li>)}
-      </ul>
-    </section>
-  )}
+  <section class="section container" aria-labelledby="relacionadas">
+    <h2 id="relacionadas">Otras calculadoras</h2>
+    <CategoryGrid exclude={slug} />
+  </section>
 </BaseLayout>
 
 <style>
@@ -101,21 +114,15 @@ const data = [
     border-radius: var(--radius-m);
     padding: 14px 16px;
   }
-  .related {
-    list-style: none;
-    padding: 0;
-    margin: 16px 0 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .related a {
-    display: inline-block;
-    padding: 10px 16px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
+  /* Short, direct answer at the top of the explanation. */
+  .answer {
+    border-left: 4px solid var(--accent);
     background: var(--surface);
-    text-decoration: none;
+    border-radius: 0 var(--radius-m) var(--radius-m) 0;
+    padding: 14px 18px;
+    margin-bottom: 32px;
   }
-  .related a:hover { border-color: var(--accent); }
+  .answer :global(p) { margin: 0; }
+  .answer :global(p + p) { margin-top: 8px; }
+  .reviewed { font-size: 0.875rem; margin-top: 32px; }
 </style>

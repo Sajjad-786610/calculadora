@@ -1,0 +1,50 @@
+---
+import TextPageLayout from '../layouts/TextPageLayout.astro';
+import { site } from '../config/site';
+import { calcUrl, liveCalculators } from '../data/calculators';
+
+const legal = liveCalculators().filter((c) => c.reviewed);
+---
+
+<TextPageLayout
+  title={`Sobre ${site.name}: cómo calculamos y qué fuentes usamos`}
+  description={`Qué es ${site.name}, cómo se hacen y se comprueban sus cálculos, qué fuentes oficiales usa y cómo trata tus datos.`}
+  heading={`Sobre ${site.name}`}
+>
+  <p>
+    {site.name} es un conjunto de calculadoras online gratuitas, en español de España, pensadas para resolver tareas
+    concretas sin registro y sin distracciones.
+  </p>
+
+  <h2>Cómo se hacen los cálculos</h2>
+  <ul>
+    <li>
+      Cada calculadora usa su propio código de cálculo. Las operaciones que escribes se interpretan paso a paso; nunca se
+      ejecutan como código.
+    </li>
+    <li>
+      Antes de publicar cualquier cambio se ejecutan pruebas automáticas con cientos de casos: operaciones, redondeos,
+      divisiones entre cero, fechas límite, topes legales y entradas incorrectas.
+    </li>
+    <li>Cada página explica la fórmula que usa con un ejemplo, para que puedas comprobar el resultado por tu cuenta.</li>
+  </ul>
+
+  <h2>Fuentes oficiales</h2>
+  <p>
+    Las calculadoras que dependen de leyes o impuestos indican su fuente y la fecha de su última revisión. Las normas se
+    revisan al menos una vez al año y siempre que cambian.
+  </p>
+  <ul>
+    {legal.map((c) => <li><a href={calcUrl(c)}>{c.name}</a></li>)}
+  </ul>
+  <p class="muted">
+    Los resultados son orientativos. Para decisiones laborales o fiscales importantes, consulta a un profesional.
+  </p>
+
+  <h2>Tus datos</h2>
+  <p>
+    Los cálculos se hacen en tu navegador y no se envían a ningún servidor. El historial de la calculadora y tu
+    preferencia de tema claro u oscuro se guardan solo en tu dispositivo. Más detalles en la
+    <a href="/privacidad/">política de privacidad</a>.
+  </p>
+</TextPageLayout>

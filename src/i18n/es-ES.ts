@@ -80,7 +80,8 @@ export const strings = {
     sessionOnly: 'El historial no se guardará al cerrar la página.',
   },
   footer: {
-    legal: 'Información legal',
+    legal: 'Información del sitio',
+    about: 'Sobre',
     legalNotice: 'Aviso legal',
     privacy: 'Privacidad',
     cookies: 'Cookies',

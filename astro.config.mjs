@@ -8,6 +8,8 @@ export default defineConfig({
   trailingSlash: 'always',
   // The CSS is small, so inlining it avoids a render-blocking request.
   build: { inlineStylesheets: 'always' },
+  // Compression removed the space at line breaks before links ("la<a>"), gluing words together.
+  compressHTML: false,
   integrations: [
     sitemap({
       // Legal pages stay out of the sitemap until their content is final.

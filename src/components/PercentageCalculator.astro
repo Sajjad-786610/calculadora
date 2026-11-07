@@ -1,0 +1,182 @@
+---
+// Five common percentage questions, each answered as you type.
+// Logic lives in src/lib/porcentajes.ts.
+import '../styles/forms.css';
+
+type Part = string | { name: string; label: string; placeholder: string; unit?: string };
+interface Mode {
+  id: string;
+  title: string;
+  parts: Part[];
+}
+
+const modes: Mode[] = [
+  {
+    id: 'of',
+    title: 'Porcentaje de una cantidad',
+    parts: ['¿Cuánto es el', { name: 'a', label: 'Porcentaje', placeholder: '15', unit: '%' }, 'de', { name: 'b', label: 'Cantidad', placeholder: '200' }, '?'],
+  },
+  {
+    id: 'what',
+    title: 'Qué porcentaje representa',
+    parts: ['¿Qué porcentaje es', { name: 'a', label: 'Parte', placeholder: '30' }, 'de', { name: 'b', label: 'Total', placeholder: '200' }, '?'],
+  },
+  {
+    id: 'change',
+    title: 'Aumento o disminución porcentual',
+    parts: ['De', { name: 'a', label: 'Valor inicial', placeholder: '80' }, 'a', { name: 'b', label: 'Valor final', placeholder: '100' }],
+  },
+  {
+    id: 'apply',
+    title: 'Sumar o restar un porcentaje',
+    parts: [{ name: 'a', label: 'Cantidad', placeholder: '200' }, 'SIGN', { name: 'b', label: 'Porcentaje', placeholder: '15', unit: '%' }],
+  },
+  {
+    id: 'whole',
+    title: 'Total a partir de una parte',
+    parts: [{ name: 'a', label: 'Parte', placeholder: '30' }, 'es el', { name: 'b', label: 'Porcentaje', placeholder: '15', unit: '%' }, 'de ¿cuánto?'],
+  },
+];
+---
+
+<div class="fc pc">
+  {modes.map((m) => (
+    <form class="fc-card pc-card" data-pc={m.id} aria-labelledby={`pc-${m.id}`} novalidate>
+      <h2 id={`pc-${m.id}`} class="pc-title">{m.title}</h2>
+      <p class="pc-sentence">
+        {m.parts.map((p) =>
+          p === 'SIGN' ? (
+            <select name="sign" aria-label="Sumar o restar">
+              <option value="-">menos</option>
+              <option value="+">más</option>
+            </select>
+          ) : typeof p === 'string' ? (
+            <span>{p}</span>
+          ) : (
+            <span class="pc-input fc-unit">
+              <input
+                name={p.name}
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder={p.placeholder}
+                aria-label={p.label}
+                class:list={[{ 'has-unit': p.unit }]}
+              />
+              {p.unit && <span aria-hidden="true">{p.unit}</span>}
+            </span>
+          ),
+        )}
+      </p>
+      <div class="pc-out" aria-live="polite">
+        <p class="pc-result" data-result>—</p>
+        <p class="pc-formula muted" data-formula></p>
+      </div>
+    </form>
+  ))}
+</div>
+
+<style>
+  .pc {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    max-width: 1040px;
+  }
+  .pc-title { font-size: 1.05rem; margin: 0 0 12px; }
+  .pc-sentence {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+  }
+  .pc-input { width: 7.5rem; }
+  .pc-input input { padding-right: 12px; }
+  .pc-input input.has-unit { padding-right: 30px; }
+  .pc select { width: auto; min-width: 6rem; }
+  .pc-out { border-top: 1px solid var(--border); padding-top: 10px; }
+  .pc-result {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .pc-result.is-error { font-size: 1rem; font-weight: 400; color: var(--error); }
+  .pc-formula { font-size: 0.875rem; margin: 2px 0 0; min-height: 1.4em; overflow-wrap: anywhere; }
+</style>
+
+<script>
+  import { formatDecimal, parseSpanishNumber } from '../lib/number';
+  import { applyPercent, clean, percentChange, percentOf, whatPercent, wholeFromPart } from '../lib/porcentajes';
+
+  const f = (n: number) => formatDecimal(clean(n), 4);
+  type Out = { result: string; formula: string } | { error: string };
+
+  // Each formula shows the working, ending with its numeric result.
+  const compute: Record<string, (a: number, b: number, sign: string) => Out> = {
+    of: (p, x) => {
+      const r = f(percentOf(p, x));
+      return { result: r, formula: `${f(p)} × ${f(x)} ÷ 100 = ${r}` };
+    },
+    what: (a, b) => {
+      const r = whatPercent(a, b);
+      if (r === null) return { error: 'El total no puede ser 0.' };
+      return { result: `${f(r)} %`, formula: `${f(a)} ÷ ${f(b)} × 100 = ${f(r)}` };
+    },
+    change: (a, b) => {
+      const r = percentChange(a, b);
+      if (r === null) return { error: 'El valor inicial no puede ser 0.' };
+      const word = r > 0 ? 'Aumento del' : r < 0 ? 'Disminución del' : 'Sin cambio:';
+      return {
+        result: `${word} ${f(Math.abs(r))} %`,
+        formula: `(${f(b)} − ${f(a)}) ÷ ${f(Math.abs(a))} × 100 = ${f(r)}`,
+      };
+    },
+    apply: (x, p, sign) => {
+      const r = f(applyPercent(x, sign === '+' ? p : -p));
+      const part = f(Math.abs((x * p) / 100));
+      return { result: r, formula: `${f(x)} ${sign === '+' ? '+' : '−'} ${part} (el ${f(p)} % de ${f(x)}) = ${r}` };
+    },
+    whole: (x, p) => {
+      const r = wholeFromPart(x, p);
+      if (r === null) return { error: 'El porcentaje no puede ser 0.' };
+      return { result: f(r), formula: `${f(x)} × 100 ÷ ${f(p)} = ${f(r)}` };
+    },
+  };
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-pc]')) {
+    const resultEl = form.querySelector<HTMLElement>('[data-result]')!;
+    const formulaEl = form.querySelector<HTMLElement>('[data-formula]')!;
+    const update = () => {
+      const data = new FormData(form);
+      const rawA = String(data.get('a'));
+      const rawB = String(data.get('b'));
+      const a = parseSpanishNumber(rawA, { allowNegative: true });
+      const b = parseSpanishNumber(rawB, { allowNegative: true });
+      for (const [name, raw, v] of [['a', rawA, a], ['b', rawB, b]] as const) {
+        form.querySelector(`[name="${name}"]`)!.setAttribute('aria-invalid', String(raw.trim() !== '' && Number.isNaN(v)));
+      }
+      resultEl.classList.remove('is-error');
+      if (rawA.trim() === '' || rawB.trim() === '') {
+        resultEl.textContent = '—';
+        formulaEl.textContent = '';
+        return;
+      }
+      const out: Out = Number.isNaN(a) || Number.isNaN(b)
+        ? { error: 'Escribe solo números, por ejemplo 1.250 o 12,5.' }
+        : compute[form.dataset.pc!](a, b, String(data.get('sign') ?? '-'));
+      if ('error' in out) {
+        resultEl.textContent = out.error;
+        resultEl.classList.add('is-error');
+        formulaEl.textContent = '';
+      } else {
+        resultEl.textContent = out.result;
+        formulaEl.textContent = out.formula;
+      }
+    };
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (e) => e.preventDefault());
+  }
+</script>

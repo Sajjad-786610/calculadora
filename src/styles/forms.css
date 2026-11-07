@@ -1,0 +1,108 @@
+/* Shared styles for form-based calculators (IVA, porcentajes, despido…).
+   Class prefix "fc-" = form calculator. */
+
+.fc {
+  display: grid;
+  gap: 20px;
+  text-align: left;
+  max-width: 960px;
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .fc--split { grid-template-columns: 1.4fr 1fr; align-items: start; }
+  .fc--split .fc-result { position: sticky; top: 16px; }
+}
+
+.fc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.fc fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+.fc legend, .fc-label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; }
+
+.fc-row { display: grid; gap: 12px; margin-bottom: 12px; }
+@media (min-width: 560px) { .fc-row { grid-template-columns: 1fr 1fr; } }
+.fc-field { display: grid; gap: 6px; align-content: start; }
+.fc-field > label { font-weight: 600; font-size: 0.95rem; }
+
+.fc input[type='date'],
+.fc input[type='text'],
+.fc select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+}
+.fc input[aria-invalid='true'] { border-color: var(--error); }
+.fc-help { font-size: 0.85rem; margin: 0; color: var(--text-muted); }
+
+/* Input with a unit (€, %) inside it */
+.fc-unit { position: relative; }
+.fc-unit input { padding-right: 34px; font-variant-numeric: tabular-nums; }
+.fc-unit > span {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); pointer-events: none;
+}
+
+/* Large radio cards (choose one option) */
+.fc-options { display: grid; gap: 8px; }
+.fc-option {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-m);
+  cursor: pointer;
+}
+.fc-option:has(input:checked) { border-color: var(--accent); background: var(--key-op); }
+.fc-option input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+.fc-option strong { display: block; }
+.fc-option small { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Compact segmented choice (e.g. 21 % · 10 % · 4 %) */
+.fc-segments { display: flex; flex-wrap: wrap; gap: 8px; }
+.fc-segments label {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 64px; padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  cursor: pointer;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.fc-segments input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.fc-segments label:has(input:checked) { border-color: var(--accent); background: var(--key-op); color: var(--key-op-text); }
+.fc-segments label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Result panel */
+.fc-result-title { font-size: 1rem; color: var(--text-muted); margin: 0 0 4px; }
+.fc-amount {
+  font-size: 2.25rem; font-weight: 700; margin: 0 0 4px;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.fc-details { margin: 16px 0 0; }
+.fc-details div {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+.fc-details dt { color: var(--text-muted); }
+.fc-details dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.fc-details .fc-total { font-size: 1.05rem; }
+.fc-details .fc-total dt { color: var(--text); font-weight: 600; }
+.fc-notice {
+  font-size: 0.875rem; margin: 12px 0 0; padding: 10px 12px;
+  background: var(--surface-2); border-radius: var(--radius-s);
+}
+.fc-message.is-error { color: var(--error); }

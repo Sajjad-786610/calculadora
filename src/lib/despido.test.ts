@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateSeverance, parseIsoDate, parseSpanishAmount, serviceMonths, SeveranceInputError } from './despido';
+import { calculateSeverance, parseIsoDate, serviceMonths, SeveranceInputError } from './despido';
 
 const d = (s: string) => parseIsoDate(s)!;
 const calc = (start: string, end: string, annualSalary: number, type: 'improcedente' | 'objetivo' | 'temporal') =>
@@ -86,19 +86,4 @@ describe('calculateSeverance', () => {
 describe('parseIsoDate', () => {
   it('rejects impossible dates', () => expect(parseIsoDate('2023-02-30')).toBeNull());
   it('rejects bad formats', () => expect(parseIsoDate('30/01/2020')).toBeNull());
-});
-
-describe('parseSpanishAmount', () => {
-  it.each([
-    ['30.000', 30000],
-    ['30.000,50', 30000.5],
-    ['1234,5', 1234.5],
-    ['1234.5', 1234.5],
-    ['1.234.567', 1234567],
-    ['2.500 €', 2500],
-    ['', NaN],
-    ['abc', NaN],
-    ['-100', NaN],
-    ['1,2,3', NaN],
-  ])('%s → %d', (s, n) => expect(parseSpanishAmount(s)).toBe(n));
 });

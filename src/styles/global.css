@@ -69,6 +69,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* "hidden" must always win over display rules such as display: grid. */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -106,6 +108,10 @@ button { font: inherit; color: inherit; }
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
 th { font-weight: 600; color: var(--text-muted); }
+/* Small phones: tighter cells, and long words may break (e.g. "Superreducido"). */
+@media (max-width: 480px) {
+  th, td { padding: 8px 6px; hyphens: auto; overflow-wrap: anywhere; }
+}
 code, kbd {
   font-family: var(--mono); font-size: 0.9em;
   background: var(--surface-2); border: 1px solid var(--border);

@@ -1,46 +1,49 @@
 ---
 // Form for the severance calculator. Logic lives in src/lib/despido.ts.
 // "Today" is set in the browser, not at build time (the site is static).
+import '../styles/forms.css';
 ---
 
-<div class="sev">
-  <form class="card form" data-sev-form novalidate>
-    <fieldset class="types">
+<div class="fc fc--split">
+  <form class="fc-card" data-sev-form novalidate>
+    <fieldset>
       <legend>Tipo de extinción</legend>
-      <label class="type">
-        <input type="radio" name="type" value="improcedente" checked />
-        <span><strong>Despido improcedente</strong><small>33 días por año (45 antes de 2012)</small></span>
-      </label>
-      <label class="type">
-        <input type="radio" name="type" value="objetivo" />
-        <span><strong>Despido objetivo</strong><small>20 días por año</small></span>
-      </label>
-      <label class="type">
-        <input type="radio" name="type" value="temporal" />
-        <span><strong>Fin de contrato temporal</strong><small>12 días por año</small></span>
-      </label>
+      <div class="fc-options">
+        <label class="fc-option">
+          <input type="radio" name="type" value="improcedente" checked />
+          <span><strong>Despido improcedente</strong><small>33 días por año (45 antes de 2012)</small></span>
+        </label>
+        <label class="fc-option">
+          <input type="radio" name="type" value="objetivo" />
+          <span><strong>Despido objetivo</strong><small>20 días por año</small></span>
+        </label>
+        <label class="fc-option">
+          <input type="radio" name="type" value="temporal" />
+          <span><strong>Fin de contrato temporal</strong><small>12 días por año</small></span>
+        </label>
+      </div>
     </fieldset>
 
-    <div class="row">
-      <div class="field">
+    <div class="fc-row">
+      <div class="fc-field">
         <label for="sev-start">Fecha de alta en la empresa</label>
         <input id="sev-start" name="start" type="date" required min="1950-01-01" />
       </div>
-      <div class="field">
+      <div class="fc-field">
         <label for="sev-end">Fecha del despido</label>
         <input id="sev-end" name="end" type="date" required min="1950-01-01" />
       </div>
     </div>
 
-    <div class="row">
-      <div class="field">
+    <div class="fc-row">
+      <div class="fc-field">
         <label for="sev-salary">Salario bruto</label>
-        <div class="money">
+        <div class="fc-unit">
           <input id="sev-salary" name="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 28.000" aria-describedby="sev-salary-help" />
           <span aria-hidden="true">€</span>
         </div>
       </div>
-      <div class="field">
+      <div class="fc-field">
         <label for="sev-period">Periodo</label>
         <select id="sev-period" name="period">
           <option value="year">Al año</option>
@@ -49,109 +52,30 @@
         </select>
       </div>
     </div>
-    <p id="sev-salary-help" class="help muted">
+    <p id="sev-salary-help" class="fc-help">
       Incluye el salario base y los complementos fijos que figuran en tu nómina, antes de impuestos.
     </p>
   </form>
 
-  <section class="card result" aria-labelledby="sev-result-title">
-    <h2 id="sev-result-title" class="result-title">Indemnización estimada</h2>
+  <section class="fc-card fc-result" aria-labelledby="sev-result-title">
+    <h2 id="sev-result-title" class="fc-result-title">Indemnización estimada</h2>
     <div aria-live="polite" data-sev-output>
-      <p class="amount" data-amount>—</p>
-      <p class="muted" data-message>Introduce la fecha de alta y el salario.</p>
-      <dl class="details" data-details hidden>
+      <p class="fc-amount" data-amount>—</p>
+      <p class="fc-message muted" data-message>Introduce la fecha de alta y el salario.</p>
+      <dl class="fc-details" data-details hidden>
         <div><dt>Antigüedad computada</dt><dd data-months></dd></div>
         <div><dt>Días de salario</dt><dd data-days></dd></div>
         <div><dt>Salario diario</dt><dd data-daily></dd></div>
         <div data-split-row hidden><dt>Desglose</dt><dd data-split></dd></div>
       </dl>
-      <p class="cap" data-cap hidden></p>
+      <p class="fc-notice" data-cap hidden></p>
     </div>
   </section>
 </div>
 
-<style>
-  .sev {
-    display: grid;
-    gap: 20px;
-    text-align: left;
-    max-width: 960px;
-    margin-inline: auto;
-  }
-  @media (min-width: 900px) {
-    .sev { grid-template-columns: 1.4fr 1fr; align-items: start; }
-    .result { position: sticky; top: 16px; }
-  }
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-l);
-    box-shadow: var(--shadow);
-    padding: 20px;
-  }
-  fieldset { border: 0; margin: 0 0 16px; padding: 0; }
-  legend, label { font-weight: 600; font-size: 0.95rem; }
-  legend { margin-bottom: 8px; }
-  .types { display: grid; gap: 8px; }
-  .type {
-    display: flex;
-    gap: 12px;
-    align-items: flex-start;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
-    cursor: pointer;
-    font-weight: 400;
-  }
-  .type:has(input:checked) { border-color: var(--accent); background: var(--key-op); }
-  .type input { margin-top: 4px; accent-color: var(--accent); width: 18px; height: 18px; }
-  .type strong { display: block; }
-  .type small { color: var(--text-muted); font-size: 0.85rem; }
-  .row { display: grid; gap: 12px; margin-bottom: 12px; }
-  @media (min-width: 560px) { .row { grid-template-columns: 1fr 1fr; } }
-  .field { display: grid; gap: 6px; }
-  input[type='date'], input[type='text'], select {
-    width: 100%;
-    min-height: 46px;
-    padding: 8px 12px;
-    font: inherit;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-s);
-  }
-  input[aria-invalid='true'] { border-color: var(--error); }
-  .money { position: relative; }
-  .money input { padding-right: 32px; font-variant-numeric: tabular-nums; }
-  .money span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
-  .help { font-size: 0.85rem; margin: 0; }
-
-  .result-title { font-size: 1rem; color: var(--text-muted); margin-bottom: 4px; }
-  .amount { font-size: 2.25rem; font-weight: 700; margin: 0 0 4px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-  .details { margin: 16px 0 0; display: grid; gap: 0; }
-  .details div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px 0;
-    border-top: 1px solid var(--border);
-    font-size: 0.95rem;
-  }
-  .details dt { color: var(--text-muted); }
-  .details dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .cap { font-size: 0.875rem; margin: 12px 0 0; padding: 10px 12px; background: var(--surface-2); border-radius: var(--radius-s); }
-  [data-message].is-error { color: var(--error); }
-</style>
-
 <script>
-  import { site } from '../config/site';
-  import {
-    calculateSeverance,
-    parseIsoDate,
-    parseSpanishAmount,
-    SeveranceInputError,
-    type DismissalType,
-  } from '../lib/despido';
+  import { calculateSeverance, parseIsoDate, SeveranceInputError, type DismissalType } from '../lib/despido';
+  import { formatDecimal, formatEuro, parseSpanishNumber } from '../lib/number';
 
   const form = document.querySelector<HTMLFormElement>('[data-sev-form]')!;
   const out = document.querySelector<HTMLElement>('[data-sev-output]')!;
@@ -162,18 +86,13 @@
   const capEl = $('[data-cap]');
   const salaryInput = form.querySelector<HTMLInputElement>('#sev-salary')!;
 
-  const eur = new Intl.NumberFormat(site.locale, { style: 'currency', currency: 'EUR' });
-  const num = new Intl.NumberFormat(site.locale, { maximumFractionDigits: 2 });
-
   const MESSAGES = {
     DATES_ORDER: 'La fecha del despido no puede ser anterior a la fecha de alta.',
     SALARY: 'Introduce un salario mayor que cero.',
     DATE_INVALID: 'Revisa las fechas.',
   };
 
-  function plural(n: number, one: string, many: string) {
-    return `${n} ${n === 1 ? one : many}`;
-  }
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   function seniority(months: number) {
     const y = Math.floor(months / 12);
     const m = months % 12;
@@ -197,7 +116,7 @@
     const start = parseIsoDate(String(data.get('start')));
     const end = parseIsoDate(String(data.get('end')));
     const salaryRaw = String(data.get('salary'));
-    const salary = parseSpanishAmount(salaryRaw);
+    const salary = parseSpanishNumber(salaryRaw);
     const period = String(data.get('period'));
     const type = String(data.get('type')) as DismissalType;
 
@@ -215,22 +134,21 @@
 
     try {
       const r = calculateSeverance({ start, end, annualSalary: annual, type });
-      amountEl.textContent = eur.format(r.amount);
+      amountEl.textContent = formatEuro(r.amount);
       messageEl.hidden = true;
       detailsEl.hidden = false;
       $('[data-months]').textContent = seniority(r.months);
-      $('[data-days]').textContent = num.format(r.days);
-      $('[data-daily]').textContent = eur.format(r.dailySalary);
+      $('[data-days]').textContent = formatDecimal(r.days);
+      $('[data-daily]').textContent = formatEuro(r.dailySalary);
       const splitRow = $('[data-split-row]');
       splitRow.hidden = !r.split;
       if (r.split) {
         $('[data-split]').textContent =
-          `${num.format(r.split.daysBefore)} días hasta el 11/02/2012 + ${num.format(r.split.daysAfter)} días desde el 12/02/2012`;
+          `${formatDecimal(r.split.daysBefore)} días hasta el 11/02/2012 + ${formatDecimal(r.split.daysAfter)} días desde el 12/02/2012`;
       }
       capEl.hidden = !r.capped;
       if (r.capped) {
-        const months = r.capDays! / 30;
-        capEl.textContent = `Se aplica el límite legal: ${num.format(r.capDays!)} días de salario (${num.format(months)} mensualidades).`;
+        capEl.textContent = `Se aplica el límite legal: ${formatDecimal(r.capDays!)} días de salario (${formatDecimal(r.capDays! / 30)} mensualidades).`;
       }
     } catch (e) {
       if (e instanceof SeveranceInputError) showMessage(MESSAGES[e.code], true);

@@ -1,0 +1,110 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import VatCalculator from '../components/VatCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se quita el IVA de un precio?',
+    a: 'Divide el precio con IVA entre 1,21 si el tipo es del 21 % (entre 1,10 o 1,04 para el 10 % o el 4 %). Por ejemplo, 50 € ÷ 1,21 = 41,32 € de base imponible; la diferencia, 8,68 €, es el IVA.',
+  },
+  {
+    q: '¿Por qué no se puede restar el 21 % al precio con IVA?',
+    a: 'Porque el 21 % se calculó sobre la base, no sobre el total. Si a 121 € le restas el 21 %, obtienes 95,59 €, pero la base real es 100 €. Para quitar el IVA hay que dividir entre 1,21.',
+  },
+  {
+    q: '¿Qué impuesto se aplica en Canarias, Ceuta y Melilla?',
+    a: 'En Canarias no se aplica el IVA sino el IGIC, cuyo tipo general es del 7 %. En Ceuta y Melilla se aplica el IPSI. Puedes usar la opción «Otro» para calcularlos con el tipo que corresponda.',
+  },
+  {
+    q: '¿Cuándo se aplica la retención de IRPF del 7 %?',
+    a: 'Los profesionales que empiezan su actividad pueden aplicar el 7 % en el año de inicio y en los dos siguientes, si no ejercieron una actividad profesional el año anterior. Deben comunicarlo a su cliente. Después se aplica el tipo general del 15 %.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-iva"
+  title={`Calculadora de IVA online: añadir o quitar el IVA | ${site.name}`}
+  description="Añade o quita el IVA (21 %, 10 % o 4 %) de cualquier importe y obtén la base, la cuota y el total. Incluye la retención de IRPF para facturas de autónomos."
+  heading="Calculadora de IVA"
+  intro="Añade o quita el IVA de un precio y prepara el total de una factura, con la retención de IRPF si eres autónomo."
+  structuredData={[faqData]}
+>
+  <VatCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para <strong>añadir el IVA</strong>, multiplica el precio sin IVA por 1,21 (21 %), 1,10 (10 %) o 1,04 (4 %).
+      Para <strong>quitarlo</strong>, divide el precio con IVA entre ese mismo número.
+    </p>
+    <p>Ejemplo: 100 € + 21 % de IVA = 121 €, y 121 € ÷ 1,21 = 100 €.</p>
+  </Fragment>
+
+  <h2>Cómo se calcula el IVA</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Quieres…</th><th scope="col">Fórmula</th><th scope="col">Ejemplo al 21 %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Añadir el IVA</td><td>Total = base × (1 + tipo ÷ 100)</td><td>200 € × 1,21 = 242 €</td></tr>
+      <tr><td>Saber cuánto IVA hay</td><td>IVA = base × tipo ÷ 100</td><td>200 € × 0,21 = 42 €</td></tr>
+      <tr><td>Quitar el IVA</td><td>Base = total ÷ (1 + tipo ÷ 100)</td><td>242 € ÷ 1,21 = 200 €</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Un error frecuente es restar el 21 % al precio final: 121 € menos el 21 % da 95,59 €, no 100 €. El IVA se calcula
+    sobre la base, así que para quitarlo hay que dividir.
+  </p>
+  <p class="muted">
+    La cuota de IVA se redondea a céntimos, como en una factura. Al quitar el IVA, la base y la cuota siempre suman
+    exactamente el importe que escribes.
+  </p>
+
+  <h2>Tipos de IVA en España</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Tipo</th><th scope="col">Porcentaje</th><th scope="col">Se aplica, por ejemplo, a</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>General</td><td>21 %</td><td>La mayoría de productos y servicios.</td></tr>
+      <tr><td>Reducido</td><td>10 %</td><td>Hostelería y restauración, transporte de viajeros y compra de vivienda nueva.</td></tr>
+      <tr><td>Superreducido</td><td>4 %</td><td>Pan, leche, huevos, frutas y verduras, libros y periódicos, y medicamentos de uso humano.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">
+    El tipo exacto depende del producto o servicio. Si tienes dudas, consúltalo en la
+    <a href="https://sede.agenciatributaria.gob.es/" rel="noopener">Agencia Tributaria</a>. En Canarias se aplica el
+    IGIC y en Ceuta y Melilla el IPSI, no el IVA.
+  </p>
+
+  <h2>Factura de autónomo: IVA y retención de IRPF</h2>
+  <p>
+    Los profesionales que facturan a empresas o a otros autónomos suelen aplicar una <strong>retención de IRPF</strong>:
+    el 15 % con carácter general, o el 7 % durante el año de inicio de la actividad y los dos siguientes. La retención se
+    calcula sobre la base imponible, no sobre el total, y se resta del importe a cobrar. En las facturas a particulares no
+    se aplica retención.
+  </p>
+  <table>
+    <tbody>
+      <tr><th scope="row">Base imponible</th><td>1.000,00 €</td></tr>
+      <tr><th scope="row">IVA (21 %)</th><td>+ 210,00 €</td></tr>
+      <tr><th scope="row">Retención IRPF (15 %)</th><td>− 150,00 €</td></tr>
+      <tr><th scope="row">Total a cobrar</th><td><strong>1.060,00 €</strong></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Si necesitas otros cálculos con porcentajes, como descuentos o subidas de precio, usa la
+    <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

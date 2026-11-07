@@ -1,8 +1,9 @@
-// Registry of calculators. Navigation, category cards, related links and
-// breadcrumbs read from here. Add a calculator: one entry + one page.
+// Registry of calculators. Navigation, category cards, related links,
+// breadcrumbs, llms.txt and social images read from here.
+// Add a calculator: one entry here + one page in src/pages.
 //
-// status 'planned' = shown as "Próximamente", no link, no page published.
-// A planned item is only built when it can be genuinely useful and accurate.
+// status 'planned' = not shown anywhere on the site yet. A planned item is
+// built only when it can be useful and accurate (see docs/keyword-research.md).
 
 export type CategoryId = 'matematicas' | 'finanzas' | 'fecha-hora' | 'salud' | 'conversores';
 export type Status = 'live' | 'planned';
@@ -10,43 +11,83 @@ export type Status = 'live' | 'planned';
 export interface Category {
   id: CategoryId;
   name: string;
-  description: string;
 }
 
 export interface CalculatorEntry {
   slug: string; // URL path without slashes; '' = homepage
   name: string; // full name, used in cards and breadcrumbs
-  navLabel?: string; // short label for the header (live calculators only)
+  navLabel?: string; // short label for the header
+  /** One plain sentence: what it does. Used in cards and llms.txt. */
+  summary: string;
   category: CategoryId;
   status: Status;
+  /** ISO date of the last review of legal/tax rules (pages that depend on law). */
+  reviewed?: string;
 }
 
 export const categories: Category[] = [
-  { id: 'matematicas', name: 'Matemáticas', description: 'Operaciones, porcentajes y funciones científicas.' },
-  { id: 'finanzas', name: 'Finanzas y trabajo', description: 'IVA, nómina, despidos y préstamos.' },
-  { id: 'fecha-hora', name: 'Fecha y hora', description: 'Edad, días entre fechas y horas.' },
-  { id: 'salud', name: 'Salud', description: 'Índice de masa corporal y calorías.' },
-  { id: 'conversores', name: 'Conversores', description: 'Longitud, peso, temperatura y superficie.' },
+  { id: 'matematicas', name: 'Matemáticas' },
+  { id: 'finanzas', name: 'Finanzas y trabajo' },
+  { id: 'fecha-hora', name: 'Fecha y hora' },
+  { id: 'salud', name: 'Salud' },
+  { id: 'conversores', name: 'Conversores' },
 ];
 
 export const calculators: CalculatorEntry[] = [
-  { slug: '', name: 'Calculadora básica', navLabel: 'Básica', category: 'matematicas', status: 'live' },
-  { slug: 'calculadora-cientifica', name: 'Calculadora científica', navLabel: 'Científica', category: 'matematicas', status: 'live' },
-  { slug: 'calculadora-porcentajes', name: 'Porcentajes', category: 'matematicas', status: 'planned' },
-  { slug: 'calculadora-fracciones', name: 'Fracciones', category: 'matematicas', status: 'planned' },
-  { slug: 'calculadora-indemnizacion-despido', name: 'Indemnización por despido', navLabel: 'Despido', category: 'finanzas', status: 'live' },
-  { slug: 'calculadora-sueldo-neto', name: 'Sueldo neto (IRPF)', category: 'finanzas', status: 'planned' },
-  { slug: 'calculadora-iva', name: 'IVA', category: 'finanzas', status: 'planned' },
-  { slug: 'calculadora-hipoteca', name: 'Hipoteca', category: 'finanzas', status: 'planned' },
-  { slug: 'calculadora-edad', name: 'Edad', category: 'fecha-hora', status: 'planned' },
-  { slug: 'dias-entre-fechas', name: 'Días entre fechas', category: 'fecha-hora', status: 'planned' },
-  { slug: 'calculadora-imc', name: 'IMC', category: 'salud', status: 'planned' },
-  { slug: 'conversor-unidades', name: 'Unidades', category: 'conversores', status: 'planned' },
-  { slug: 'conversor-temperatura', name: 'Temperatura', category: 'conversores', status: 'planned' },
+  {
+    slug: '',
+    name: 'Calculadora básica',
+    navLabel: 'Básica',
+    summary: 'Operaciones con paréntesis y porcentajes, con historial y teclado.',
+    category: 'matematicas',
+    status: 'live',
+  },
+  {
+    slug: 'calculadora-cientifica',
+    name: 'Calculadora científica',
+    navLabel: 'Científica',
+    summary: 'Trigonometría en grados o radianes, logaritmos, potencias, raíces y factorial.',
+    category: 'matematicas',
+    status: 'live',
+  },
+  {
+    slug: 'calculadora-porcentajes',
+    name: 'Calculadora de porcentajes',
+    navLabel: 'Porcentajes',
+    summary: 'El porcentaje de una cantidad, qué porcentaje representa, aumentos, descuentos y más.',
+    category: 'matematicas',
+    status: 'live',
+  },
+  {
+    slug: 'calculadora-iva',
+    name: 'Calculadora de IVA',
+    navLabel: 'IVA',
+    summary: 'Añade o quita el IVA (21 %, 10 % o 4 %) y calcula la retención de IRPF de una factura.',
+    category: 'finanzas',
+    status: 'live',
+    reviewed: '2026-11-07',
+  },
+  {
+    slug: 'calculadora-indemnizacion-despido',
+    name: 'Calculadora de indemnización por despido',
+    navLabel: 'Despido',
+    summary: 'Indemnización por despido improcedente, objetivo o fin de contrato temporal en España.',
+    category: 'finanzas',
+    status: 'live',
+    reviewed: '2026-10-27',
+  },
+  { slug: 'calculadora-sueldo-neto', name: 'Calculadora de sueldo neto', summary: 'Sueldo neto a partir del bruto (IRPF y Seguridad Social).', category: 'finanzas', status: 'planned' },
+  { slug: 'calculadora-interes-compuesto', name: 'Calculadora de interés compuesto', summary: 'Crecimiento de un ahorro con interés compuesto.', category: 'finanzas', status: 'planned' },
+  { slug: 'calculadora-hipoteca', name: 'Calculadora de hipoteca', summary: 'Cuota mensual de una hipoteca.', category: 'finanzas', status: 'planned' },
+  { slug: 'calculadora-fracciones', name: 'Calculadora de fracciones', summary: 'Operaciones con fracciones.', category: 'matematicas', status: 'planned' },
+  { slug: 'calculadora-edad', name: 'Calculadora de edad', summary: 'Edad exacta a partir de la fecha de nacimiento.', category: 'fecha-hora', status: 'planned' },
+  { slug: 'dias-entre-fechas', name: 'Días entre fechas', summary: 'Días entre dos fechas.', category: 'fecha-hora', status: 'planned' },
+  { slug: 'calculadora-imc', name: 'Calculadora de IMC', summary: 'Índice de masa corporal.', category: 'salud', status: 'planned' },
+  { slug: 'conversor-unidades', name: 'Conversor de unidades', summary: 'Longitud, peso y superficie.', category: 'conversores', status: 'planned' },
 ];
 
-export const calculatorsIn = (id: CategoryId) => calculators.filter((c) => c.category === id);
 export const liveCalculators = () => calculators.filter((c) => c.status === 'live');
+export const liveIn = (id: CategoryId) => liveCalculators().filter((c) => c.category === id);
 export const calcUrl = (c: CalculatorEntry) => (c.slug ? `/${c.slug}/` : '/');
 export const findCalculator = (slug: string) => {
   const c = calculators.find((x) => x.slug === slug);
@@ -54,3 +95,9 @@ export const findCalculator = (slug: string) => {
   return c;
 };
 export const categoryOf = (c: CalculatorEntry) => categories.find((x) => x.id === c.category)!;
+/** Categories that have at least one live calculator, in order. */
+export const liveCategories = () => categories.filter((cat) => liveIn(cat.id).length > 0);
+
+/** "2026-11-07" -> "noviembre de 2026" (es-ES). */
+export const formatReviewDate = (iso: string) =>
+  new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));

@@ -38,6 +38,21 @@ const structuredData = [
     operatingSystem: 'Cualquiera (navegador web)',
     inLanguage: site.locale,
     isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: `${site.url}/`,
+    inLanguage: site.locale,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    url: `${site.url}/`,
+    logo: `${site.url}/icon-512.png`,
   },
   {
     '@context': 'https://schema.org',
@@ -71,7 +86,10 @@ const structuredData = [
         </p>
 
         <h3>Porcentajes</h3>
-        <p>El símbolo % se comporta como en una calculadora de mesa:</p>
+        <p>
+          El símbolo % se comporta como en una calculadora de mesa. Para otros casos, como descuentos o aumentos, usa la
+          <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>.
+        </p>
         <table>
           <thead>
             <tr><th scope="col">Operación</th><th scope="col">Resultado</th><th scope="col">Qué calcula</th></tr>
@@ -114,9 +132,9 @@ const structuredData = [
   <section class="section container" id="calculadoras" aria-labelledby="calculadoras-titulo">
     <h2 id="calculadoras-titulo">Más calculadoras</h2>
     <p class="section-intro muted">
-      Iremos añadiendo calculadoras específicas, una a una y solo cuando resuelvan una necesidad concreta.
+      Calculadoras para tareas concretas. Cada una explica su fórmula con un ejemplo.
     </p>
-    <CategoryGrid />
+    <CategoryGrid exclude="" />
   </section>
 
   <section class="section container" id="preguntas" aria-labelledby="preguntas-titulo">

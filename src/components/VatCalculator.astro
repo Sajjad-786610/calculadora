@@ -1,0 +1,156 @@
+---
+// IVA calculator form. Logic lives in src/lib/iva.ts.
+import '../styles/forms.css';
+import { IRPF_RATES, VAT_RATES } from '../lib/iva';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-vat-form novalidate>
+    <fieldset>
+      <legend>¿Qué quieres calcular?</legend>
+      <div class="fc-options">
+        <label class="fc-option">
+          <input type="radio" name="mode" value="add" checked />
+          <span><strong>Añadir IVA</strong><small>Tengo el precio sin IVA (base imponible)</small></span>
+        </label>
+        <label class="fc-option">
+          <input type="radio" name="mode" value="remove" />
+          <span><strong>Quitar IVA</strong><small>Tengo el precio con el IVA incluido</small></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="fc-field amount">
+      <label for="vat-amount" data-amount-label>Importe sin IVA</label>
+      <div class="fc-unit">
+        <input id="vat-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 1.250,00" />
+        <span aria-hidden="true">€</span>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Tipo de IVA</legend>
+      <div class="fc-segments">
+        {VAT_RATES.map((r, i) => (
+          <label><input type="radio" name="rate" value={r} checked={i === 0} />{r} %</label>
+        ))}
+        <label><input type="radio" name="rate" value="other" />Otro</label>
+      </div>
+      <div class="fc-field custom" data-custom-rate hidden>
+        <label for="vat-custom">Otro tipo de IVA</label>
+        <div class="fc-unit">
+          <input id="vat-custom" name="customRate" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 7" />
+          <span aria-hidden="true">%</span>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="fc-field">
+      <label for="vat-irpf">Retención de IRPF (facturas de autónomos)</label>
+      <select id="vat-irpf" name="irpf">
+        <option value="0">Sin retención</option>
+        <option value={IRPF_RATES[0]}>15 % (tipo general)</option>
+        <option value={IRPF_RATES[1]}>7 % (inicio de actividad)</option>
+        <option value="other">Otro porcentaje</option>
+      </select>
+      <div class="fc-unit" data-custom-irpf hidden>
+        <input name="customIrpf" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 19" aria-label="Otro porcentaje de retención" />
+        <span aria-hidden="true">%</span>
+      </div>
+    </div>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="vat-result-title">
+    <h2 id="vat-result-title" class="fc-result-title" data-result-title>Total con IVA</h2>
+    <div aria-live="polite">
+      <p class="fc-amount" data-main>—</p>
+      <p class="fc-message muted" data-message>Escribe un importe.</p>
+      <dl class="fc-details" data-details hidden>
+        <div><dt>Base imponible</dt><dd data-base></dd></div>
+        <div><dt data-vat-label>IVA</dt><dd data-vat></dd></div>
+        <div class="fc-total"><dt>Total con IVA</dt><dd data-total></dd></div>
+        <div data-irpf-row hidden><dt data-irpf-label>Retención IRPF</dt><dd data-withholding></dd></div>
+        <div class="fc-total" data-collect-row hidden><dt>Total a cobrar</dt><dd data-collect></dd></div>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<style>
+  .amount { margin-bottom: 16px; }
+  .custom { margin-top: 12px; max-width: 220px; }
+  [data-custom-irpf] { max-width: 220px; margin-top: 8px; }
+</style>
+
+<script>
+  import { calculateVat, VatInputError } from '../lib/iva';
+  import { formatDecimal, formatEuro, parseSpanishNumber } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-vat-form]')!;
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const amountInput = q<HTMLInputElement>('#vat-amount');
+  const customRateBox = q('[data-custom-rate]');
+  const customIrpfBox = q('[data-custom-irpf]');
+
+  function showMessage(text: string, isError: boolean) {
+    q('[data-main]').textContent = '—';
+    const m = q('[data-message]');
+    m.textContent = text;
+    m.classList.toggle('is-error', isError);
+    m.hidden = false;
+    q('[data-details]').hidden = true;
+  }
+
+  function update() {
+    const data = new FormData(form);
+    const mode = data.get('mode') === 'remove' ? 'remove' : 'add';
+    const rateChoice = String(data.get('rate'));
+    const irpfChoice = String(data.get('irpf'));
+
+    customRateBox.hidden = rateChoice !== 'other';
+    customIrpfBox.hidden = irpfChoice !== 'other';
+    q('[data-amount-label]').textContent = mode === 'add' ? 'Importe sin IVA' : 'Importe con IVA incluido';
+
+    const raw = String(data.get('amount'));
+    const amount = parseSpanishNumber(raw);
+    const rate = rateChoice === 'other' ? parseSpanishNumber(String(data.get('customRate'))) : Number(rateChoice);
+    const irpf = irpfChoice === 'other' ? parseSpanishNumber(String(data.get('customIrpf'))) : Number(irpfChoice);
+    amountInput.setAttribute('aria-invalid', String(raw.trim() !== '' && Number.isNaN(amount)));
+
+    if (raw.trim() === '') return showMessage('Escribe un importe.', false);
+    if (Number.isNaN(amount)) return showMessage('Escribe el importe solo con números, por ejemplo 1.250 o 99,95.', true);
+    if (Number.isNaN(rate) || Number.isNaN(irpf)) return showMessage('Escribe un porcentaje entre 0 y 100.', true);
+
+    try {
+      const r = calculateVat({ amount, rate, mode, irpf });
+      const hasIrpf = irpf > 0;
+      // Main figure: what the person most likely wants to know.
+      const main = mode === 'remove' ? r.base : hasIrpf ? r.toCollect : r.total;
+      q('[data-result-title]').textContent =
+        mode === 'remove' ? 'Precio sin IVA (base imponible)' : hasIrpf ? 'Total a cobrar' : 'Total con IVA';
+      q('[data-main]').textContent = formatEuro(main);
+      q('[data-message]').hidden = true;
+      q('[data-details]').hidden = false;
+      q('[data-base]').textContent = formatEuro(r.base);
+      q('[data-vat-label]').textContent = `IVA (${formatDecimal(rate)} %)`;
+      q('[data-vat]').textContent = formatEuro(r.vat);
+      q('[data-total]').textContent = formatEuro(r.total);
+      q('[data-irpf-row]').hidden = !hasIrpf;
+      q('[data-collect-row]').hidden = !hasIrpf;
+      if (hasIrpf) {
+        q('[data-irpf-label]').textContent = `Retención IRPF (${formatDecimal(irpf)} %)`;
+        q('[data-withholding]').textContent = `− ${formatEuro(r.withholding)}`;
+        q('[data-collect]').textContent = formatEuro(r.toCollect);
+      }
+    } catch (e) {
+      if (e instanceof VatInputError) {
+        showMessage(e.code === 'AMOUNT' ? 'El importe no puede ser negativo.' : 'Escribe un porcentaje entre 0 y 100.', true);
+      } else throw e;
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

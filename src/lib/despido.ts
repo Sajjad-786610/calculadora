@@ -13,6 +13,8 @@
 //  - Objetivo (procedente): 20 days/year, max 360 days (12 monthly payments).
 //  - End of temporary contract: 12 days/year, no cap.
 
+import { roundCents } from './number';
+
 export type DismissalType = 'improcedente' | 'objetivo' | 'temporal';
 
 export interface SeveranceInput {
@@ -71,7 +73,7 @@ export function serviceMonths(start: Date, end: Date): number {
   return Math.max(0, months);
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = roundCents;
 
 export function calculateSeverance(input: SeveranceInput): SeveranceResult {
   const { start, end, annualSalary, type } = input;
@@ -112,19 +114,4 @@ export function calculateSeverance(input: SeveranceInput): SeveranceResult {
     capDays,
     split,
   };
-}
-
-/**
- * Parses an amount typed the Spanish way: "30.000", "30.000,50", "1234,5".
- * Also accepts "1234.5". Returns NaN if it is not a number.
- */
-export function parseSpanishAmount(raw: string): number {
-  let s = raw.trim().replace(/\s|€/g, '');
-  if (s === '') return NaN;
-  if (s.includes(',')) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-    s = s.replace(/\./g, ''); // "30.000" = thirty thousand
-  }
-  return /^\d+(\.\d+)?$/.test(s) ? Number(s) : NaN;
 }

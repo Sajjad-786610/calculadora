@@ -1,13 +1,32 @@
 ---
 import { site } from '../config/site';
 import { t } from '../i18n';
+import { calcUrl, liveCalculators } from '../data/calculators';
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-  <div class="container inner">
-    <p class="muted note">{t.footer.note}</p>
-    <nav aria-label={t.footer.legal}>
+  <div class="container grid">
+    <div class="about">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+          <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--accent)" />
+          <path d="M9 12h6M12 9v6M18 12h6M9 21h6M18 19.5h6M18 22.5h6" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round" />
+        </svg>
+        {site.name}
+      </a>
+      <p class="muted">{t.footer.note}</p>
+    </div>
+
+    <nav aria-labelledby="footer-calcs">
+      <h2 id="footer-calcs">{t.nav.calculators}</h2>
+      <ul>
+        {liveCalculators().map((c) => <li><a href={calcUrl(c)}>{c.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="footer-info">
+      <h2 id="footer-info">{t.footer.legal}</h2>
       <ul>
         <li><a href="/acerca-de/">{t.footer.about} {site.name}</a></li>
         <li><a href="/aviso-legal/">{t.footer.legalNotice}</a></li>
@@ -15,25 +34,53 @@ const year = new Date().getFullYear();
         <li><a href="/cookies/">{t.footer.cookies}</a></li>
       </ul>
     </nav>
-    <p class="muted copy">© {year} {site.name}</p>
+  </div>
+  <div class="container bottom">
+    <p class="muted">© {year} {site.name}</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
+    margin-top: 32px;
     border-top: 1px solid var(--border);
-    padding-block: 32px;
-    font-size: 0.9rem;
+    background: var(--surface);
+    font-size: 0.925rem;
   }
-  .inner {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 32px;
+  .grid {
+    display: grid;
+    gap: 32px;
+    padding-block: 48px 32px;
+  }
+  @media (min-width: 760px) {
+    .grid { grid-template-columns: 1.4fr 1fr 1fr; }
+  }
+  .brand {
+    display: inline-flex;
     align-items: center;
+    gap: 10px;
+    font-weight: 650;
+    font-size: 1.05rem;
+    color: var(--text);
+    text-decoration: none;
+    margin-bottom: 10px;
   }
-  .note { flex: 1 1 320px; margin: 0; }
-  ul { display: flex; flex-wrap: wrap; gap: 0 20px; list-style: none; margin: 0; padding: 0; }
-  a { color: var(--text-muted); display: inline-block; padding-block: 10px; }
-  a:hover { color: var(--text); }
-  .copy { margin: 0; }
+  .about p { max-width: 34ch; margin: 0; }
+  h2 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li a {
+    display: inline-block;
+    padding-block: 6px;
+    color: var(--text);
+    text-decoration: none;
+  }
+  li a:hover { color: var(--accent); }
+  .bottom { border-top: 1px solid var(--border); padding-block: 20px; }
+  .bottom p { margin: 0; font-size: 0.85rem; }
 </style>

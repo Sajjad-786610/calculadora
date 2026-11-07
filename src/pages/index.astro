@@ -68,11 +68,20 @@ const structuredData = [
 
 <BaseLayout title={title} description={description} structuredData={structuredData}>
   <section class="hero container">
-    <h1>Calculadora online</h1>
-    <p class="lead muted">
-      Suma, resta, multiplica y divide con paréntesis y porcentajes. Funciona también con el teclado.
-    </p>
-    <Calculator id="basica" />
+    <div class="hero-grid">
+      <div class="intro">
+        <h1>Calculadora online</h1>
+        <p class="lead">
+          Suma, resta, multiplica y divide con paréntesis y porcentajes. Rápida, precisa y en español.
+        </p>
+        <ul class="points">
+          <li>Respeta el orden de las operaciones</li>
+          <li>Funciona con el teclado del ordenador</li>
+          <li>Tus cálculos no salen de tu navegador</li>
+        </ul>
+      </div>
+      <Calculator id="basica" />
+    </div>
   </section>
 
   <section class="section container" id="como-funciona" aria-labelledby="como-funciona-titulo">
@@ -144,17 +153,52 @@ const structuredData = [
 </BaseLayout>
 
 <style>
-  .hero { padding-block: 28px 48px; text-align: center; }
-  .hero h1 { margin-bottom: 6px; }
-  .lead { margin: 0 auto 24px; max-width: 46ch; }
+  .hero { padding-block: 40px 64px; }
+  .hero h1 { margin-bottom: 12px; }
+  .lead { font-size: 1.15rem; color: var(--text-muted); max-width: 40ch; margin-bottom: 20px; }
+  .points { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 8px; }
+  .points li {
+    position: relative;
+    padding-left: 28px;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--accent-soft)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m6 10.5 2.5 2.5L14 7.5' fill='none' stroke='%23c2410c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 14px no-repeat;
+  }
+  /* Desktop: text and history on the left, the calculator on the right. */
+  @media (min-width: 1024px) {
+    .hero { padding-block: 56px 80px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 440px;
+      grid-template-areas: 'intro calc' 'history calc';
+      grid-template-rows: auto 1fr;
+      column-gap: 64px;
+      align-items: start;
+    }
+    .intro { grid-area: intro; padding-top: 24px; }
+    .hero-grid :global(.calc-layout) { display: contents; }
+    .hero-grid :global(.calc) { grid-area: calc; }
+    .hero-grid :global(.history) { grid-area: history; max-width: 440px; margin: 0; }
+  }
+  @media (max-width: 1023px) {
+    .intro { margin-bottom: 24px; }
+    .points { display: none; }
+  }
   .how { display: grid; gap: 32px; }
-  .how h3 { margin-top: 24px; }
+  .how h3 { margin-top: 28px; }
   .how table { margin-bottom: 8px; }
   @media (min-width: 900px) {
-    .how { grid-template-columns: 1fr 1fr; gap: 48px; }
-  }
-  @media (max-width: 480px) {
-    .hero { padding-top: 20px; }
-    .lead { margin-bottom: 16px; }
+    .how { grid-template-columns: 1fr 1fr; gap: 56px; }
   }
 </style>

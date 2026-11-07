@@ -78,32 +78,52 @@ const modes: Mode[] = [
 
 <style>
   .pc {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-    max-width: 1040px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    max-width: 960px;
   }
-  .pc-title { font-size: 1.05rem; margin: 0 0 12px; }
+  .pc-card { display: flex; flex-direction: column; padding: 20px; }
+  .pc-title { font-size: 1rem; font-weight: 600; margin: 0 0 14px; }
   .pc-sentence {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 12px;
-    font-size: 1.05rem;
+    gap: 8px 10px;
+    margin: 0 0 16px;
+    font-size: 1.02rem;
+    color: var(--text-muted);
   }
   .pc-input { width: 7.5rem; }
   .pc-input input { padding-right: 12px; }
-  .pc-input input.has-unit { padding-right: 30px; }
-  .pc select { width: auto; min-width: 6rem; }
-  .pc-out { border-top: 1px solid var(--border); padding-top: 10px; }
+  .pc-input input.has-unit { padding-right: 32px; }
+  .pc select { width: auto; min-width: 6.5rem; }
+  /* Result on a small screen, like the calculator display */
+  .pc-out {
+    margin-top: auto;
+    background: var(--screen);
+    color: var(--on-screen);
+    border: 1px solid var(--screen-line);
+    border-radius: var(--radius-m);
+    padding: 12px 16px;
+    min-height: 76px;
+  }
   .pc-result {
+    font-family: var(--mono);
     font-size: 1.6rem;
-    font-weight: 700;
+    font-weight: 550;
+    letter-spacing: -0.02em;
     margin: 0;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .pc-result.is-error { font-size: 1rem; font-weight: 400; color: var(--error); }
-  .pc-formula { font-size: 0.875rem; margin: 2px 0 0; min-height: 1.4em; overflow-wrap: anywhere; }
+  .pc-result.is-error { font-family: var(--font); font-size: 0.95rem; font-weight: 400; color: #ffa79e; letter-spacing: 0; }
+  .pc-formula {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    margin: 4px 0 0;
+    min-height: 1.4em;
+    overflow-wrap: anywhere;
+    color: var(--on-screen-muted) !important;
+  }
 </style>
 
 <script>

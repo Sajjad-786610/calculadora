@@ -1,13 +1,22 @@
 ---
 // Live calculators grouped by category. Planned ones are not shown:
 // the site only lists tools that work today.
-import { calcUrl, liveCategories, liveIn } from '../data/calculators';
+import { calcUrl, liveCategories, liveIn, type CategoryId } from '../data/calculators';
 
 interface Props {
   /** Hide one calculator (e.g. the current page). */
   exclude?: string;
 }
 const { exclude } = Astro.props;
+
+// One simple line icon per category (24×24, stroke).
+const ICONS: Record<CategoryId, string> = {
+  matematicas: 'M5 7h6M8 4v6M14 7h5M5 17h6M14 15h5M14 19h5',
+  finanzas: 'M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10h9M4 14h9',
+  'fecha-hora': 'M4 7h16v13H4zM4 11h16M8 4v4M16 4v4',
+  salud: 'M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z',
+  conversores: 'M5 8h13l-3-3M19 16H6l3 3',
+};
 ---
 
 <div class="groups">
@@ -20,8 +29,18 @@ const { exclude } = Astro.props;
           {items.map((c) => (
             <li>
               <a class="card" href={calcUrl(c)}>
-                <span class="name">{c.name}</span>
-                <span class="summary">{c.summary}</span>
+                <span class="icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20">
+                    <path d={ICONS[c.category]} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span class="text">
+                  <span class="name">{c.name}</span>
+                  <span class="summary">{c.summary}</span>
+                </span>
+                <svg class="arrow" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                  <path d="M7.5 5 12.5 10l-5 5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
               </a>
             </li>
           ))}
@@ -32,29 +51,50 @@ const { exclude } = Astro.props;
 </div>
 
 <style>
-  .groups { display: grid; gap: 28px; margin-top: 24px; }
-  .group h3 { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; margin-bottom: 10px; }
+  .groups { display: grid; gap: 32px; margin-top: 28px; }
+  .group h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
   .grid {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   }
   .card {
-    display: grid;
-    gap: 4px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
     height: 100%;
-    padding: 16px 18px;
+    padding: 18px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-l);
+    box-shadow: var(--shadow-sm);
     text-decoration: none;
     color: var(--text);
+    transition: border-color 150ms, transform 150ms, box-shadow 150ms;
   }
-  .card:hover { border-color: var(--accent); }
-  .name { font-weight: 600; color: var(--accent); }
-  .card:hover .name { text-decoration: underline; text-underline-offset: 3px; }
-  .summary { font-size: 0.9rem; color: var(--text-muted); }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-m);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .text { display: grid; gap: 4px; flex: 1; }
+  .name { font-weight: 600; letter-spacing: -0.01em; }
+  .summary { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+  .arrow { flex: none; margin-top: 3px; color: var(--text-muted); transition: transform 150ms, color 150ms; }
+  .card:hover .arrow { transform: translateX(2px); color: var(--accent); }
 </style>

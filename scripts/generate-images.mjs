@@ -11,17 +11,17 @@ import { chromium } from '@playwright/test';
 import { site } from '../src/config/site.ts';
 import { liveCalculators } from '../src/data/calculators.ts';
 
-const ACCENT = '#b9470b';
+const ACCENT = '#c2410c';
 const SYMBOL = `<path d="M9 12h6M12 9v6M18 12h6M9 21h6M18 19.5h6M18 22.5h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`;
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 const ogHtml = (title, subtitle) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
   body { margin: 0; width: 1200px; height: 630px; display: flex; flex-direction: column; justify-content: space-between;
-    box-sizing: border-box; padding: 72px 80px; background: #f6f5f2; color: #1d1b18;
+    box-sizing: border-box; padding: 72px 80px; background: #f7f6f3; color: #171512;
     font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif; border-bottom: 16px solid ${ACCENT}; }
   .brand { display: flex; align-items: center; gap: 18px; font-size: 40px; font-weight: 700; }
   h1 { font-size: 76px; line-height: 1.05; margin: 0 0 20px; letter-spacing: -1.5px; max-width: 1000px; }
-  p { font-size: 32px; line-height: 1.35; margin: 0; color: #5f5a52; max-width: 980px; }
+  p { font-size: 32px; line-height: 1.35; margin: 0; color: #5d574e; max-width: 980px; }
 </style></head><body>
   <div class="brand"><svg width="64" height="64" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="${ACCENT}"/>${SYMBOL}</svg>${escape(site.name)}</div>
   <div><h1>${escape(title)}</h1><p>${escape(subtitle)}</p></div>

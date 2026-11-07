@@ -33,61 +33,68 @@ links.push({ href: '/#calculadoras', label: t.nav.all });
 
 <style>
   .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--header-bg);
+    backdrop-filter: saturate(1.4) blur(12px);
+    -webkit-backdrop-filter: saturate(1.4) blur(12px);
     border-bottom: 1px solid var(--border);
-    background: var(--bg);
   }
   .bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 16px;
-    min-height: 60px;
+    gap: 4px 20px;
+    min-height: 64px;
   }
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font-weight: 700;
-    font-size: 1.15rem;
+    font-weight: 650;
+    font-size: 1.125rem;
     color: var(--text);
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     margin-right: auto;
   }
   .logo { color: var(--accent); }
   nav { order: 1; }
   ul {
     display: flex;
-    gap: 4px;
+    gap: 2px;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   nav a {
     display: block;
-    padding: 8px 12px;
-    border-radius: var(--radius-s);
+    padding: 7px 12px;
+    border-radius: 999px;
     color: var(--text-muted);
     text-decoration: none;
-    font-size: 0.95rem;
+    font-size: 0.925rem;
+    font-weight: 500;
     white-space: nowrap;
+    transition: color 120ms, background-color 120ms;
   }
   nav a:hover { color: var(--text); background: var(--surface-2); }
-  nav a[aria-current='page'] { color: var(--text); background: var(--surface-2); font-weight: 600; }
+  nav a[aria-current='page'] { color: var(--text); background: var(--surface); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border); }
   /* Desktop: brand · nav · theme toggle on one line. */
-  @media (min-width: 720px) {
+  @media (min-width: 760px) {
     nav { order: 0; }
     .bar :global(.theme-toggle) { order: 2; }
   }
   /* Phones: nav becomes a second row that scrolls sideways if needed. */
-  @media (max-width: 719px) {
-    .bar { padding-top: 8px; }
+  @media (max-width: 759px) {
+    .bar { padding-top: 8px; min-height: 56px; }
     nav {
       width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
-      margin-inline: -6px;
-      padding-bottom: 6px;
+      margin-inline: -8px;
+      padding: 2px 8px 8px;
     }
   }
 </style>

@@ -1,0 +1,116 @@
+---
+// IMC (body mass index) form. Logic lives in src/lib/imc.ts.
+import '../styles/forms.css';
+import { BMI_CATEGORIES } from '../lib/imc';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-bmi-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="bmi-weight">Peso</label>
+        <div class="fc-unit">
+          <input id="bmi-weight" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 70" />
+          <span aria-hidden="true">kg</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="bmi-height">Altura</label>
+        <div class="fc-unit">
+          <input id="bmi-height" name="height" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 175" />
+          <span aria-hidden="true">cm</span>
+        </div>
+      </div>
+    </div>
+    <p class="fc-help">Para personas adultas (18 años o más). Escribe la altura en centímetros.</p>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="bmi-result-title">
+    <h2 id="bmi-result-title" class="fc-result-title">Tu IMC</h2>
+    <div aria-live="polite">
+      <p class="fc-amount" data-main>—</p>
+      <p class="fc-message muted" data-message>Escribe tu peso y tu altura.</p>
+      <dl class="fc-details" data-details hidden>
+        <div class="fc-total"><dt>Clasificación (OMS)</dt><dd data-category></dd></div>
+        <div><dt>Peso normal para tu altura</dt><dd data-healthy></dd></div>
+      </dl>
+      <ol class="scale" data-scale hidden aria-label="Escala de IMC">
+        {BMI_CATEGORIES.map((c, i) => (
+          <li data-i={i}><span>{c.name}</span><span>{i === 0 ? '< 18,5' : BMI_CATEGORIES[i + 1] ? `${String(c.min).replace('.', ',')} – ${String(BMI_CATEGORIES[i + 1].min - 0.1).replace('.', ',')}` : `≥ ${c.min}`}</span></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</div>
+
+<style>
+  .scale { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 2px; font-size: 0.85rem; }
+  .scale li {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 6px 10px; border-radius: var(--radius-s);
+    color: var(--on-screen-muted);
+  }
+  .scale li span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .scale li.is-current { background: var(--screen-line); color: var(--on-screen); font-weight: 600; }
+</style>
+
+<script>
+  import { BmiInputError, calculateBmi, HEIGHT_RANGE, WEIGHT_RANGE } from '../lib/imc';
+  import { formatDecimal, parseSpanishNumber } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-bmi-form]')!;
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const one = (n: number) => new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+
+  function showMessage(text: string, isError: boolean) {
+    q('[data-main]').textContent = '—';
+    const m = q('[data-message]');
+    m.textContent = text;
+    m.classList.toggle('is-error', isError);
+    m.hidden = false;
+    q('[data-details]').hidden = true;
+    q('[data-scale]').hidden = true;
+  }
+
+  function update() {
+    const data = new FormData(form);
+    const rw = String(data.get('weight')).trim();
+    const rh = String(data.get('height')).trim();
+    const weight = parseSpanishNumber(rw);
+    let height = parseSpanishNumber(rh);
+    // "1,75" typed in metres: convert to centimetres.
+    if (height > 0.5 && height < 2.6) height *= 100;
+    q('#bmi-weight').setAttribute('aria-invalid', String(rw !== '' && Number.isNaN(weight)));
+    q('#bmi-height').setAttribute('aria-invalid', String(rh !== '' && Number.isNaN(height)));
+
+    if (rw === '' || rh === '') return showMessage('Escribe tu peso y tu altura.', false);
+    if (Number.isNaN(weight) || Number.isNaN(height)) return showMessage('Escribe solo números, por ejemplo 70 o 72,5.', true);
+
+    try {
+      const r = calculateBmi(weight, height);
+      q('[data-main]').textContent = one(r.bmi);
+      q('[data-message]').hidden = true;
+      q('[data-details]').hidden = false;
+      q('[data-scale]').hidden = false;
+      q('[data-category]').textContent = r.category.name;
+      q('[data-healthy]').textContent = `${formatDecimal(r.healthyMin, 1)} – ${formatDecimal(r.healthyMax, 1)} kg`;
+      document.querySelectorAll('[data-scale] li').forEach((li, i) => {
+        li.classList.toggle('is-current', i === r.index);
+        if (i === r.index) li.setAttribute('aria-current', 'true');
+        else li.removeAttribute('aria-current');
+      });
+    } catch (e) {
+      if (!(e instanceof BmiInputError)) throw e;
+      showMessage(
+        e.code === 'WEIGHT'
+          ? `Escribe un peso entre ${WEIGHT_RANGE[0]} y ${WEIGHT_RANGE[1]} kg.`
+          : `Escribe una altura entre ${HEIGHT_RANGE[0]} y ${HEIGHT_RANGE[1]} cm.`,
+        true,
+      );
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

@@ -373,7 +373,8 @@ Automated checks: `npm test` (unit) and `npm run test:e2e` (browser, axe, links,
 | 4 | Testing: calculations, accessibility, responsiveness, performance | Done |
 | 5 | Calculators missing vs. the reference: scientific, severance (Spain) | Done |
 | 6 | Keyword research; IVA and percentages calculators; SEO + AEO; share images; browser tests in the project | Done |
-| 7 | Next calculators: compound interest, BMI; then net salary (IRPF) with verified 2026 data | Next |
+| 7 | Compound interest and BMI calculators; FAQ on the scientific page; titles ≤ 60 and descriptions ≤ 155 characters (tested); sitemap `lastmod`; `.htaccess` for Hostinger | Done |
+| 7b | Net salary (IRPF) with verified 2026 data | Next |
 | 8 | Launch: domain, hosting, legal details, contact email, real-device tests, Search Console | Waiting for owner decisions |
 
 Changes from the original plan:

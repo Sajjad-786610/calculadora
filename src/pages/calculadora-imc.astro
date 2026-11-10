@@ -1,0 +1,96 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import BmiCalculator from '../components/BmiCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se calcula el IMC?',
+    a: 'Se divide el peso en kilos entre la altura en metros al cuadrado. Por ejemplo, una persona de 70 kg y 1,75 m tiene un IMC de 70 ÷ (1,75 × 1,75) = 22,9.',
+  },
+  {
+    q: '¿Cuál es el IMC normal?',
+    a: 'Según la Organización Mundial de la Salud, en personas adultas un IMC entre 18,5 y 24,9 se considera peso normal. Por debajo de 18,5 es bajo peso; de 25 a 29,9, sobrepeso; y desde 30, obesidad.',
+  },
+  {
+    q: '¿El IMC sirve para niños y adolescentes?',
+    a: 'No con esta tabla. En menores de 18 años el IMC se interpreta con tablas de percentiles según la edad y el sexo. Consulta con su pediatra.',
+  },
+  {
+    q: '¿El IMC es fiable para personas musculosas o mayores?',
+    a: 'El IMC no distingue entre músculo y grasa, así que puede sobrestimar la grasa en deportistas y subestimarla en personas mayores que han perdido masa muscular. Es una orientación; no sustituye una valoración médica.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-imc"
+  title={`Calculadora de IMC: índice de masa corporal | ${site.name}`}
+  description="Calcula tu índice de masa corporal (IMC) con tu peso y altura, consulta tu clasificación según la OMS y el rango de peso normal para tu estatura."
+  heading="Calculadora de IMC"
+  intro="Calcula tu índice de masa corporal y comprueba en qué rango de la OMS estás y cuál es el peso normal para tu altura."
+  structuredData={[faqData]}
+>
+  <BmiCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      El <strong>IMC</strong> (índice de masa corporal) es el peso en kilos dividido entre la altura en metros al
+      cuadrado. En personas adultas, un IMC entre 18,5 y 24,9 se considera peso normal según la OMS.
+    </p>
+    <p>Ejemplo: 70 kg ÷ (1,75 m)² = 22,9, peso normal.</p>
+  </Fragment>
+
+  <h2>Clasificación del IMC según la OMS</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">IMC</th><th scope="col">Clasificación</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Menos de 18,5</td><td>Bajo peso</td></tr>
+      <tr><td>18,5 – 24,9</td><td>Peso normal</td></tr>
+      <tr><td>25 – 29,9</td><td>Sobrepeso</td></tr>
+      <tr><td>30 – 34,9</td><td>Obesidad de grado I</td></tr>
+      <tr><td>35 – 39,9</td><td>Obesidad de grado II</td></tr>
+      <tr><td>40 o más</td><td>Obesidad de grado III</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">
+    Fuente: <a href="https://www.who.int/es/news-room/fact-sheets/detail/obesity-and-overweight" rel="noopener">Organización Mundial de la Salud</a>.
+    La calculadora clasifica el IMC redondeado a un decimal, el mismo valor que muestra.
+  </p>
+
+  <h2>Peso normal para tu altura</h2>
+  <p>
+    El rango de peso normal se obtiene multiplicando 18,5 y 24,9 por la altura en metros al cuadrado. Para 1,75 m:
+    18,5 × 3,0625 = 56,7 kg y 24,9 × 3,0625 = 76,3 kg.
+  </p>
+  <table>
+    <thead>
+      <tr><th scope="col">Altura</th><th scope="col">Peso normal</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1,55 m</td><td>44,4 – 59,8 kg</td></tr>
+      <tr><td>1,65 m</td><td>50,4 – 67,8 kg</td></tr>
+      <tr><td>1,75 m</td><td>56,7 – 76,3 kg</td></tr>
+      <tr><td>1,85 m</td><td>63,3 – 85,2 kg</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Limitaciones</h2>
+  <p>
+    El IMC es una medida orientativa para adultos. No distingue entre músculo y grasa ni tiene en cuenta dónde se
+    acumula la grasa. Para niños, embarazadas o deportistas, o ante cualquier duda sobre tu salud, consulta a un
+    profesional sanitario.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

@@ -1,0 +1,91 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import InterestCalculator from '../components/InterestCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Qué diferencia hay entre interés simple y compuesto?',
+    a: 'Con interés simple, los intereses se calculan siempre sobre el capital inicial. Con interés compuesto, los intereses se suman al capital y generan nuevos intereses. 10.000 € al 5 % durante 10 años dan 15.000 € con interés simple y 16.288,95 € con interés compuesto.',
+  },
+  {
+    q: '¿Qué es la capitalización mensual?',
+    a: 'Es la frecuencia con la que los intereses se suman al capital. Con un 5 % anual capitalizado mensualmente se aplica un 5 % ÷ 12 cada mes, lo que equivale a una rentabilidad anual efectiva (TAE) del 5,116 %. Cuanto más frecuente es la capitalización, mayor es el resultado.',
+  },
+  {
+    q: '¿Cuánto tarda en duplicarse un capital?',
+    a: 'Una aproximación rápida es la regla del 72: divide 72 entre el interés anual. Al 6 %, el capital se duplica en unos 12 años; al 8 %, en unos 9 años. Puedes comprobarlo con la calculadora.',
+  },
+  {
+    q: '¿El resultado incluye impuestos e inflación?',
+    a: 'No. El resultado es bruto: no descuenta la tributación de los rendimientos en el IRPF ni la pérdida de poder adquisitivo por la inflación. Para estimar el efecto de la inflación, puedes restarla al tipo de interés.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-interes-compuesto"
+  title={`Calculadora de interés compuesto online | ${site.name}`}
+  description="Calcula cuánto crece tu ahorro con interés compuesto, con aportaciones mensuales y capitalización anual o mensual. Con la evolución año a año."
+  heading="Calculadora de interés compuesto"
+  intro="Calcula cuánto crecerá tu dinero con interés compuesto, con aportaciones mensuales opcionales y la evolución año a año."
+  structuredData={[faqData]}
+>
+  <InterestCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      El interés compuesto suma los intereses al capital para que también generen intereses. La fórmula es
+      <strong>Cf = C₀ × (1 + r ÷ n)<sup>n × t</sup></strong>, donde r es el interés anual, n las veces que se capitaliza
+      al año y t los años.
+    </p>
+    <p>Ejemplo: 10.000 € al 5 % anual durante 10 años = 16.288,95 €, es decir, 6.288,95 € de intereses.</p>
+  </Fragment>
+
+  <h2>Cómo se calcula el interés compuesto</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Símbolo</th><th scope="col">Significado</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>C₀</td><td>Capital inicial</td><td>10.000 €</td></tr>
+      <tr><td>r</td><td>Interés anual en tanto por uno</td><td>5 % = 0,05</td></tr>
+      <tr><td>n</td><td>Capitalizaciones al año</td><td>1 (anual) o 12 (mensual)</td></tr>
+      <tr><td>t</td><td>Años</td><td>10</td></tr>
+      <tr><td>Cf</td><td>Capital final</td><td>10.000 × 1,05<sup>10</sup> = 16.288,95 €</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Con capitalización mensual, el mismo ejemplo da 10.000 × (1 + 0,05 ÷ 12)<sup>120</sup> = 16.470,09 €: unos 181 €
+    más, porque los intereses empiezan a generar intereses antes.
+  </p>
+
+  <h2>Con aportaciones mensuales</h2>
+  <p>
+    Si añades una cantidad cada mes, cada aportación crece desde el momento en que entra. La calculadora suma cada
+    aportación al final del mes y aplica el interés mes a mes. Por ejemplo, 5.000 € iniciales más 200 € al mes al 6 %
+    anual capitalizado mensualmente durante 20 años dan unos 109.000 €, de los que 53.000 € son aportaciones y el resto,
+    intereses.
+  </p>
+
+  <h2>Qué tener en cuenta</h2>
+  <ul>
+    <li>El interés que introduces es nominal anual. La TAE que muestra el resultado ya incluye el efecto de la capitalización.</li>
+    <li>El cálculo supone un interés constante. Los fondos y las acciones no garantizan una rentabilidad fija.</li>
+    <li>El resultado es bruto: no descuenta impuestos, comisiones ni inflación.</li>
+  </ul>
+  <p>
+    Para calcular un porcentaje concreto, como la subida de un precio, usa la
+    <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

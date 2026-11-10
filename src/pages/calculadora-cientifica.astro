@@ -1,15 +1,42 @@
 ---
 import CalculatorLayout from '../layouts/CalculatorLayout.astro';
 import Calculator from '../components/Calculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
 import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se pone la calculadora en grados?',
+    a: 'Pulsa el botón Deg/Rad hasta que la pantalla muestre DEG. En grados, sin(30) = 0,5; en radianes, sin(30) = −0,988. La calculadora recuerda la unidad elegida para tu próxima visita.',
+  },
+  {
+    q: '¿Cómo se calcula una raíz cúbica u otra raíz?',
+    a: 'Eleva el número a la inversa del índice con la tecla xʸ. Por ejemplo, la raíz cúbica de 27 es 27^(1÷3) = 3, y la raíz cuarta de 16 es 16^(1÷4) = 2.',
+  },
+  {
+    q: '¿Qué diferencia hay entre log y ln?',
+    a: 'log es el logaritmo en base 10: log(1000) = 3. ln es el logaritmo neperiano, en base e (≈ 2,71828): ln(e) = 1. Con la tecla Inv obtienes sus inversas, 10ˣ y eˣ.',
+  },
+  {
+    q: '¿Por qué −2² da −4?',
+    a: 'Porque la potencia se calcula antes que el signo menos: −2² = −(2²) = −4. Si quieres elevar −2 al cuadrado, escribe (−2)² = 4.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
 ---
 
 <CalculatorLayout
   slug="calculadora-cientifica"
-  title={`Calculadora científica online: seno, logaritmos y potencias | ${site.name}`}
-  description="Calculadora científica gratis con funciones trigonométricas en grados o radianes, logaritmos, potencias, raíces, factorial, π y e. Con historial y teclado."
+  title={`Calculadora científica online gratis | ${site.name}`}
+  description="Calculadora científica gratis: seno, coseno y tangente en grados o radianes, logaritmos, potencias, raíces, factorial, π y e. Con historial."
   heading="Calculadora científica"
   intro="Trigonometría en grados o radianes, logaritmos, potencias, raíces y factorial, con historial y atajos de teclado."
+  structuredData={[faqData]}
 >
   <Calculator slot="tool" id="cientifica" scientific />
 
@@ -69,4 +96,7 @@ import { site } from '../config/site';
     Los resultados se muestran con 12 cifras significativas. Las operaciones sin resultado real, como la raíz de un
     número negativo, <code>tan(90°)</code> o el logaritmo de 0, muestran un aviso en lugar de un número.
   </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
 </CalculatorLayout>

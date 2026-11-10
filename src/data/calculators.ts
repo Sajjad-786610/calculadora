@@ -77,12 +77,26 @@ export const calculators: CalculatorEntry[] = [
     reviewed: '2026-10-27',
   },
   { slug: 'calculadora-sueldo-neto', name: 'Calculadora de sueldo neto', summary: 'Sueldo neto a partir del bruto (IRPF y Seguridad Social).', category: 'finanzas', status: 'planned' },
-  { slug: 'calculadora-interes-compuesto', name: 'Calculadora de interés compuesto', summary: 'Crecimiento de un ahorro con interés compuesto.', category: 'finanzas', status: 'planned' },
+  {
+    slug: 'calculadora-interes-compuesto',
+    name: 'Calculadora de interés compuesto',
+    navLabel: 'Interés',
+    summary: 'Cuánto crece un ahorro con interés compuesto y aportaciones mensuales, año a año.',
+    category: 'finanzas',
+    status: 'live',
+  },
   { slug: 'calculadora-hipoteca', name: 'Calculadora de hipoteca', summary: 'Cuota mensual de una hipoteca.', category: 'finanzas', status: 'planned' },
   { slug: 'calculadora-fracciones', name: 'Calculadora de fracciones', summary: 'Operaciones con fracciones.', category: 'matematicas', status: 'planned' },
   { slug: 'calculadora-edad', name: 'Calculadora de edad', summary: 'Edad exacta a partir de la fecha de nacimiento.', category: 'fecha-hora', status: 'planned' },
   { slug: 'dias-entre-fechas', name: 'Días entre fechas', summary: 'Días entre dos fechas.', category: 'fecha-hora', status: 'planned' },
-  { slug: 'calculadora-imc', name: 'Calculadora de IMC', summary: 'Índice de masa corporal.', category: 'salud', status: 'planned' },
+  {
+    slug: 'calculadora-imc',
+    name: 'Calculadora de IMC',
+    navLabel: 'IMC',
+    summary: 'Índice de masa corporal con la clasificación de la OMS y el peso normal para tu altura.',
+    category: 'salud',
+    status: 'live',
+  },
   { slug: 'conversor-unidades', name: 'Conversor de unidades', summary: 'Longitud, peso y superficie.', category: 'conversores', status: 'planned' },
 ];
 

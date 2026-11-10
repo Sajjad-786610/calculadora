@@ -57,6 +57,7 @@ Before building a new page, check there is real search demand and that it is not
 - [ ] Final brand name and domain: update `src/config/site.ts`, then run `npm run images`.
 - [ ] Owner details in `src/pages/aviso-legal.astro`, `privacidad.astro` and `cookies.astro`; then remove `noindex` and the paths from `noindexPaths` in `site.ts`.
 - [ ] Contact email.
-- [ ] Hosting (any static host). Add security headers and make sure AI crawlers are not blocked by default.
+- [ ] Hosting on Hostinger: run `npm run build` and upload the **contents** of `dist/` (including the hidden `.htaccess`) to `public_html/`. `.htaccess` adds HTTPS and non-www redirects, security headers, caching and the 404 page. Turn on SSL in hPanel first. In hPanel, check that AI crawlers are not blocked (CDN / bot protection).
 - [ ] Test on a real iPhone, Android phone and Firefox.
-- [ ] Google Search Console: submit `sitemap-index.xml`; check structured data with the Rich Results Test.
+- [ ] Google Search Console: add a *Domain* property (DNS TXT record in Hostinger), submit `sitemap-index.xml`, request indexing of the homepage and each calculator, and check structured data with the Rich Results Test.
+- [ ] Bing Webmaster Tools: import from Search Console (Bing also feeds ChatGPT search).

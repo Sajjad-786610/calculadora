@@ -134,3 +134,38 @@ test.describe('despido', () => {
     await expect(page.locator('[data-cap]')).toBeVisible();
   });
 });
+
+test.describe('interés compuesto', () => {
+  test('capital, contributions, table and errors', async ({ page }) => {
+    await page.goto('/calculadora-interes-compuesto/');
+    await page.fill('#int-capital', '10.000');
+    await page.fill('#int-rate', '5');
+    await page.fill('#int-years', '10');
+    expect(await text(page, '[data-main]')).toBe('16.288,95 €');
+    expect(await text(page, '[data-interest]')).toBe('6288,95 €');
+    await page.selectOption('#int-comp', 'mensual');
+    expect(await text(page, '[data-main]')).toBe('16.470,09 €');
+    await page.locator('[data-years] summary').click();
+    await expect(page.locator('[data-rows] tr')).toHaveCount(10);
+    await page.fill('#int-monthly', '100');
+    expect(await text(page, '[data-contributed]')).toBe('22.000,00 €');
+    await page.fill('#int-years', '2,5');
+    await expect(page.locator('[data-message]')).toHaveClass(/is-error/);
+  });
+});
+
+test.describe('IMC', () => {
+  test('value, category, healthy range and metres', async ({ page }) => {
+    await page.goto('/calculadora-imc/');
+    await page.fill('#bmi-weight', '70');
+    await page.fill('#bmi-height', '175');
+    expect(await text(page, '[data-main]')).toBe('22,9');
+    expect(await text(page, '[data-category]')).toBe('Peso normal');
+    expect(await text(page, '[data-healthy]')).toBe('56,7 – 76,3 kg');
+    await expect(page.locator('[data-scale] .is-current')).toContainText('Peso normal');
+    await page.fill('#bmi-height', '1,75'); // metres are accepted too
+    expect(await text(page, '[data-main]')).toBe('22,9');
+    await page.fill('#bmi-weight', '5');
+    await expect(page.locator('[data-message]')).toHaveClass(/is-error/);
+  });
+});

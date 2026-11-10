@@ -1,0 +1,166 @@
+---
+// Compound interest form. Logic lives in src/lib/interes.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-int-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="int-capital">Capital inicial</label>
+        <div class="fc-unit">
+          <input id="int-capital" name="capital" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 10.000" />
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="int-monthly">Aportación mensual (opcional)</label>
+        <div class="fc-unit">
+          <input id="int-monthly" name="monthly" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 100" />
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+    </div>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="int-rate">Interés anual</label>
+        <div class="fc-unit">
+          <input id="int-rate" name="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 5" />
+          <span aria-hidden="true">%</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="int-years">Plazo en años</label>
+        <input id="int-years" name="years" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 10" />
+      </div>
+    </div>
+    <div class="fc-field">
+      <label for="int-comp">Capitalización de los intereses</label>
+      <select id="int-comp" name="compounding">
+        <option value="anual">Anual (una vez al año)</option>
+        <option value="semestral">Semestral</option>
+        <option value="trimestral">Trimestral</option>
+        <option value="mensual">Mensual</option>
+        <option value="diaria">Diaria</option>
+      </select>
+    </div>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="int-result-title">
+    <h2 id="int-result-title" class="fc-result-title">Capital final</h2>
+    <div aria-live="polite">
+      <p class="fc-amount" data-main>—</p>
+      <p class="fc-message muted" data-message>Escribe el capital, el interés y el plazo.</p>
+      <dl class="fc-details" data-details hidden>
+        <div><dt>Total aportado</dt><dd data-contributed></dd></div>
+        <div><dt>Intereses generados</dt><dd data-interest></dd></div>
+        <div><dt>Rentabilidad anual efectiva (TAE)</dt><dd data-tae></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <details class="fc-card years" data-years hidden>
+    <summary>Evolución año a año</summary>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Evolución año a año">
+      <table>
+        <thead>
+          <tr><th scope="col">Año</th><th scope="col">Aportado</th><th scope="col">Intereses</th><th scope="col">Capital</th></tr>
+        </thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<style>
+  .years { grid-column: 1 / -1; padding-block: 16px; }
+  .years summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+  .table-scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; margin-top: 12px; }
+  .years table { width: 100%; margin: 0; font-variant-numeric: tabular-nums; }
+  .years td, .years th { text-align: right; white-space: nowrap; }
+  .years td:first-child, .years th:first-child { text-align: left; }
+</style>
+
+<script>
+  import { compoundInterest, InterestInputError, MAX_YEARS, type Compounding } from '../lib/interes';
+  import { formatDecimal, formatEuro, parseSpanishNumber } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-int-form]')!;
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+
+  function showMessage(text: string, isError: boolean) {
+    q('[data-main]').textContent = '—';
+    const m = q('[data-message]');
+    m.textContent = text;
+    m.classList.toggle('is-error', isError);
+    m.hidden = false;
+    q('[data-details]').hidden = true;
+    q('[data-years]').hidden = true;
+  }
+
+  function update() {
+    const data = new FormData(form);
+    const raw = (k: string) => String(data.get(k)).trim();
+    const capital = parseSpanishNumber(raw('capital'));
+    const monthly = raw('monthly') === '' ? 0 : parseSpanishNumber(raw('monthly'));
+    const rate = parseSpanishNumber(raw('rate'), { allowNegative: true });
+    const years = parseSpanishNumber(raw('years'));
+
+    const invalid = (k: string, v: number) => {
+      q<HTMLInputElement>(`[name="${k}"]`).setAttribute('aria-invalid', String(raw(k) !== '' && Number.isNaN(v)));
+    };
+    invalid('capital', capital);
+    invalid('monthly', monthly);
+    invalid('rate', rate);
+    invalid('years', years);
+
+    if (raw('capital') === '' || raw('rate') === '' || raw('years') === '') {
+      return showMessage('Escribe el capital, el interés y el plazo.', false);
+    }
+    if ([capital, monthly, rate, years].some(Number.isNaN)) {
+      return showMessage('Escribe solo números, por ejemplo 10.000 o 3,5.', true);
+    }
+
+    try {
+      const r = compoundInterest({
+        capital,
+        monthly,
+        rate,
+        years,
+        compounding: String(data.get('compounding')) as Compounding,
+      });
+      q('[data-main]').textContent = formatEuro(r.final);
+      q('[data-message]').hidden = true;
+      q('[data-details]').hidden = false;
+      q('[data-contributed]').textContent = formatEuro(r.contributed);
+      q('[data-interest]').textContent = formatEuro(r.interest);
+      q('[data-tae]').textContent = `${formatDecimal(r.effectiveRate, 3)} %`;
+      const tbody = q('[data-rows]');
+      tbody.replaceChildren(
+        ...r.rows.map((row) => {
+          const tr = document.createElement('tr');
+          for (const v of [String(row.year), formatEuro(row.contributed), formatEuro(row.interest), formatEuro(row.balance)]) {
+            const td = document.createElement('td');
+            td.textContent = v;
+            tr.append(td);
+          }
+          return tr;
+        }),
+      );
+      q('[data-years]').hidden = false;
+    } catch (e) {
+      if (!(e instanceof InterestInputError)) throw e;
+      const msg = {
+        CAPITAL: 'El capital y la aportación no pueden ser negativos.',
+        RATE: 'Escribe un interés entre −100 % y 100 %.',
+        YEARS: `El plazo debe ser un número entero de años, entre 1 y ${MAX_YEARS}.`,
+      }[e.code];
+      showMessage(msg, true);
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

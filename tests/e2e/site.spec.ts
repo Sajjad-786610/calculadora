@@ -9,6 +9,8 @@ const pages = [
   '/calculadora-porcentajes/',
   '/calculadora-iva/',
   '/calculadora-indemnizacion-despido/',
+  '/calculadora-interes-compuesto/',
+  '/calculadora-imc/',
   '/acerca-de/',
   '/aviso-legal/',
   '/privacidad/',
@@ -24,8 +26,13 @@ for (const path of pages) {
       await page.goto(path);
       expect(errors).toEqual([]);
       await expect(page.locator('h1')).toHaveCount(1);
-      expect((await page.title()).length).toBeGreaterThan(10);
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.{30,}/);
+      // Short enough not to be cut off in Google results.
+      const title = await page.title();
+      expect(title.length).toBeGreaterThan(10);
+      expect(title.length, title).toBeLessThanOrEqual(60);
+      const description = (await page.locator('meta[name="description"]').getAttribute('content')) ?? '';
+      expect(description.length).toBeGreaterThanOrEqual(30);
+      expect(description.length, description).toBeLessThanOrEqual(155);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`));
       await expect(page.locator('html')).toHaveAttribute('lang', 'es-ES');
       // No words glued to a link or bold text ("la<a>Agencia").
@@ -62,7 +69,7 @@ test('legal pages with pending content are not indexed', async ({ page }) => {
 });
 
 test('structured data is valid JSON on every calculator page', async ({ page }) => {
-  for (const path of pages.slice(0, 5)) {
+  for (const path of pages.slice(0, 7)) {
     await page.goto(path);
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(blocks.length).toBeGreaterThan(0);
@@ -88,4 +95,11 @@ test('llms.txt and robots.txt', async ({ request }) => {
   expect(llms).toContain('/calculadora-iva/');
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain('Sitemap:');
+});
+
+test('sitemap lists every calculator, with lastmod for reviewed pages', async ({ request }) => {
+  const xml = await (await request.get('/sitemap-0.xml')).text();
+  for (const path of pages.slice(0, 7)) expect(xml).toContain(`${path}</loc>`);
+  expect(xml).not.toContain('/aviso-legal/');
+  expect(xml).toMatch(/calculadora-iva\/<\/loc><lastmod>/);
 });

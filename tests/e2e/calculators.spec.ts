@@ -77,9 +77,9 @@ test.describe('IVA', () => {
     await page.goto('/calculadora-iva/');
     await expect(page.locator('[data-custom-rate]')).toBeHidden(); // only shown for "Otro"
     await page.fill('#vat-amount', '1.000');
-    expect(await text(page, '[data-main]')).toBe('1210,00 €');
+    expect(await text(page, '[data-main]')).toBe('1.210,00 €');
     await page.selectOption('#vat-irpf', '15');
-    expect(await text(page, '[data-main]')).toBe('1060,00 €');
+    expect(await text(page, '[data-main]')).toBe('1.060,00 €');
     expect(await text(page, '[data-result-title]')).toBe('Total a cobrar');
     await page.selectOption('#vat-irpf', '0');
     await page.getByText('Quitar IVA').click();
@@ -142,7 +142,7 @@ test.describe('interés compuesto', () => {
     await page.fill('#int-rate', '5');
     await page.fill('#int-years', '10');
     expect(await text(page, '[data-main]')).toBe('16.288,95 €');
-    expect(await text(page, '[data-interest]')).toBe('6288,95 €');
+    expect(await text(page, '[data-interest]')).toBe('6.288,95 €');
     await page.selectOption('#int-comp', 'mensual');
     expect(await text(page, '[data-main]')).toBe('16.470,09 €');
     await page.locator('[data-years] summary').click();
@@ -167,5 +167,36 @@ test.describe('IMC', () => {
     expect(await text(page, '[data-main]')).toBe('22,9');
     await page.fill('#bmi-weight', '5');
     await expect(page.locator('[data-message]')).toHaveClass(/is-error/);
+  });
+});
+
+test.describe('edad', () => {
+  test('exact age, totals and birthday', async ({ page }) => {
+    await page.goto('/calculadora-edad/');
+    await page.fill('#age-on', '2026-11-11');
+    await page.fill('#age-birth', '1990-05-20');
+    expect(await text(page, '[data-main]')).toBe('36 años');
+    expect(await text(page, '[data-exact]')).toBe('36 años, 5 meses y 22 días');
+    expect(await text(page, '[data-days]')).toBe('13.324 días');
+    expect(await text(page, '[data-next]')).toBe('En 190 días (37 años)');
+    expect(await text(page, '[data-weekday]')).toBe('domingo');
+    await page.fill('#age-birth', '2030-01-01');
+    await expect(page.locator('[data-message]')).toHaveClass(/is-error/);
+  });
+});
+
+test.describe('días entre fechas', () => {
+  test('days, weeks, weekdays and include end', async ({ page }) => {
+    await page.goto('/dias-entre-fechas/');
+    await page.fill('#range-start', '2026-01-01');
+    await page.fill('#range-end', '2026-12-31');
+    expect(await text(page, '[data-main]')).toBe('364 días');
+    expect(await text(page, '[data-weeks]')).toBe('52 semanas');
+    await page.getByLabel(/Incluir el último día/).check();
+    expect(await text(page, '[data-main]')).toBe('365 días');
+    expect(await text(page, '[data-ymd]')).toBe('1 año');
+    expect(await text(page, '[data-weekdays]')).toBe('261 días');
+    await page.fill('#range-end', '2025-12-31');
+    await expect(page.locator('[data-swapped]')).toBeVisible();
   });
 });

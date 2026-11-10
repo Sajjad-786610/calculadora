@@ -1,0 +1,92 @@
+---
+// Exact age form. Logic lives in src/lib/fechas.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-age-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="age-birth">Fecha de nacimiento</label>
+        <input id="age-birth" name="birth" type="date" required min="1900-01-01" />
+      </div>
+      <div class="fc-field">
+        <label for="age-on">Calcular la edad a fecha de</label>
+        <input id="age-on" name="on" type="date" required min="1900-01-01" />
+      </div>
+    </div>
+    <p class="fc-help">La segunda fecha es hoy por defecto. Cámbiala para saber la edad en otro día.</p>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="age-result-title">
+    <h2 id="age-result-title" class="fc-result-title">Edad</h2>
+    <div aria-live="polite">
+      <p class="fc-amount" data-main>—</p>
+      <p class="fc-message muted" data-message>Escribe tu fecha de nacimiento.</p>
+      <dl class="fc-details" data-details hidden>
+        <div><dt>Edad exacta</dt><dd data-exact></dd></div>
+        <div><dt>En meses</dt><dd data-months></dd></div>
+        <div><dt>En días</dt><dd data-days></dd></div>
+        <div><dt>Próximo cumpleaños</dt><dd data-next></dd></div>
+        <div><dt>Día de la semana en que naciste</dt><dd data-weekday></dd></div>
+      </dl>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculateAge, DateInputError } from '../lib/fechas';
+  import { parseIsoDate } from '../lib/despido';
+
+  const form = document.querySelector<HTMLFormElement>('[data-age-form]')!;
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const int = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
+  const plural = (n: number, one: string, many: string) => `${int.format(n)} ${n === 1 ? one : many}`;
+
+  function showMessage(text: string, isError: boolean) {
+    q('[data-main]').textContent = '—';
+    const m = q('[data-message]');
+    m.textContent = text;
+    m.classList.toggle('is-error', isError);
+    m.hidden = false;
+    q('[data-details]').hidden = true;
+  }
+
+  function update() {
+    const data = new FormData(form);
+    const birth = parseIsoDate(String(data.get('birth')));
+    const on = parseIsoDate(String(data.get('on')));
+    if (!birth || !on) return showMessage('Escribe tu fecha de nacimiento.', false);
+    try {
+      const r = calculateAge(birth, on);
+      q('[data-main]').textContent = plural(r.years, 'año', 'años');
+      q('[data-message]').hidden = true;
+      q('[data-details]').hidden = false;
+      q('[data-exact]').textContent =
+        `${plural(r.years, 'año', 'años')}, ${plural(r.months, 'mes', 'meses')} y ${plural(r.days, 'día', 'días')}`;
+      q('[data-months]').textContent = plural(r.totalMonths, 'mes', 'meses');
+      q('[data-days]').textContent = plural(r.totalDays, 'día', 'días');
+      q('[data-next]').textContent =
+        r.daysToBirthday === 0
+          ? `¡Hoy! Cumples ${r.nextAge}`
+          : `En ${plural(r.daysToBirthday, 'día', 'días')} (${r.nextAge} años)`;
+      q('[data-weekday]').textContent = r.bornWeekday;
+    } catch (e) {
+      if (!(e instanceof DateInputError)) throw e;
+      showMessage('La fecha de nacimiento no puede ser posterior a la otra fecha.', true);
+    }
+  }
+
+  // Default the second date to today (local time).
+  const onInput = q<HTMLInputElement>('#age-on');
+  if (!onInput.value) {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    onInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

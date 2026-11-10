@@ -1,0 +1,77 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import AgeCalculator from '../components/AgeCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se calcula la edad exacta?',
+    a: 'Se cuentan primero los años completos desde la fecha de nacimiento, después los meses completos y por último los días que quedan. Por ejemplo, una persona nacida el 20/05/1990 tiene el 11/11/2026 36 años, 5 meses y 22 días.',
+  },
+  {
+    q: '¿Cuándo cumple años alguien nacido el 29 de febrero?',
+    a: 'En los años bisiestos, el 29 de febrero. En los demás años, la calculadora toma el 28 de febrero, el último día de ese mes, como hace el artículo 5 del Código Civil para los plazos que vencen en un día que no existe.',
+  },
+  {
+    q: '¿Puedo saber la edad que tendré en una fecha futura?',
+    a: 'Sí. Cambia la segunda fecha, que por defecto es hoy, por la fecha que quieras. Es útil para saber la edad en una fecha de jubilación, un examen o un viaje.',
+  },
+  {
+    q: '¿Se guarda mi fecha de nacimiento?',
+    a: 'No. El cálculo se hace en tu navegador y la fecha no se envía a ningún servidor ni se guarda.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-edad"
+  title={`Calculadora de edad: calcula tu edad exacta | ${site.name}`}
+  description="Calcula tu edad exacta en años, meses y días a partir de tu fecha de nacimiento, cuántos días faltan para tu cumpleaños y en qué día de la semana naciste."
+  heading="Calculadora de edad"
+  intro="Calcula tu edad exacta en años, meses y días, en cualquier fecha, y cuánto falta para tu próximo cumpleaños."
+  structuredData={[faqData]}
+>
+  <AgeCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para calcular la edad, resta el año de nacimiento al año actual y <strong>quita uno si todavía no has cumplido
+      años este año</strong>. Para la edad exacta, cuenta después los meses y los días que han pasado desde tu último
+      cumpleaños.
+    </p>
+    <p>Ejemplo: nacido el 20/05/1990, el 11/11/2026 tiene 36 años, 5 meses y 22 días.</p>
+  </Fragment>
+
+  <h2>Cómo se calcula la edad</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Paso</th><th scope="col">Ejemplo: 20/05/1990 → 11/11/2026</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1. Años completos</td><td>Del 20/05/1990 al 20/05/2026: 36 años</td></tr>
+      <tr><td>2. Meses completos</td><td>Del 20/05/2026 al 20/10/2026: 5 meses</td></tr>
+      <tr><td>3. Días restantes</td><td>Del 20/10/2026 al 11/11/2026: 22 días</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Cuando un mes no tiene el día de partida (por ejemplo, el 31), se toma el último día de ese mes. Así, del 31 de
+    enero al 28 de febrero hay exactamente un mes.
+  </p>
+
+  <h2>Edad en meses y en días</h2>
+  <p>
+    La calculadora también muestra la edad total en meses, útil para bebés, y en días. Los días se cuentan entre las dos
+    fechas sin incluir el día de nacimiento. Para contar días entre dos fechas cualesquiera, usa la calculadora de
+    <a href="/dias-entre-fechas/">días entre fechas</a>.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

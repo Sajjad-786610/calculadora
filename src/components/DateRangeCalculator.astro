@@ -1,0 +1,88 @@
+---
+// Days between two dates. Logic lives in src/lib/fechas.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-range-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="range-start">Fecha inicial</label>
+        <input id="range-start" name="start" type="date" required min="1900-01-01" />
+      </div>
+      <div class="fc-field">
+        <label for="range-end">Fecha final</label>
+        <input id="range-end" name="end" type="date" required min="1900-01-01" />
+      </div>
+    </div>
+    <label class="fc-option">
+      <input type="checkbox" name="includeEnd" />
+      <span><strong>Incluir el último día</strong><small>Del 1 al 3 de marzo son 2 días; incluyendo el día 3, son 3.</small></span>
+    </label>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="range-result-title">
+    <h2 id="range-result-title" class="fc-result-title">Días entre las fechas</h2>
+    <div aria-live="polite">
+      <p class="fc-amount" data-main>—</p>
+      <p class="fc-message muted" data-message>Elige las dos fechas.</p>
+      <dl class="fc-details" data-details hidden>
+        <div><dt>En semanas</dt><dd data-weeks></dd></div>
+        <div><dt>En años, meses y días</dt><dd data-ymd></dd></div>
+        <div><dt>Días laborables (lunes a viernes)</dt><dd data-weekdays></dd></div>
+      </dl>
+      <p class="fc-notice" data-swapped hidden>La fecha final es anterior a la inicial; se ha calculado al revés.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { calculateRange } from '../lib/fechas';
+  import { parseIsoDate } from '../lib/despido';
+
+  const form = document.querySelector<HTMLFormElement>('[data-range-form]')!;
+  const q = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const int = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
+  const plural = (n: number, one: string, many: string) => `${int.format(n)} ${n === 1 ? one : many}`;
+
+  function update() {
+    const data = new FormData(form);
+    const start = parseIsoDate(String(data.get('start')));
+    const end = parseIsoDate(String(data.get('end')));
+    if (!start || !end) {
+      q('[data-main]').textContent = '—';
+      q('[data-message]').hidden = false;
+      q('[data-details]').hidden = true;
+      q('[data-swapped]').hidden = true;
+      return;
+    }
+    const r = calculateRange(start, end, data.get('includeEnd') === 'on');
+    q('[data-main]').textContent = plural(r.days_total, 'día', 'días');
+    q('[data-message]').hidden = true;
+    q('[data-details]').hidden = false;
+    q('[data-swapped]').hidden = !r.swapped;
+    q('[data-weeks]').textContent =
+      r.weekRemainder === 0
+        ? plural(r.weeks, 'semana', 'semanas')
+        : `${plural(r.weeks, 'semana', 'semanas')} y ${plural(r.weekRemainder, 'día', 'días')}`;
+    const parts = [];
+    if (r.years) parts.push(plural(r.years, 'año', 'años'));
+    if (r.months) parts.push(plural(r.months, 'mes', 'meses'));
+    if (r.days || parts.length === 0) parts.push(plural(r.days, 'día', 'días'));
+    q('[data-ymd]').textContent = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts.at(-1)}` : parts[0];
+    q('[data-weekdays]').textContent = plural(r.weekdays, 'día', 'días');
+  }
+
+  // Default the start date to today (local time).
+  const startInput = q<HTMLInputElement>('#range-start');
+  if (!startInput.value) {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    startInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>

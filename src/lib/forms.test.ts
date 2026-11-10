@@ -35,7 +35,8 @@ describe('formatting', () => {
     expect(Object.is(roundCents(-0.001), 0)).toBe(true);
   });
   it('formats euros in Spanish', () => {
-    expect(formatEuro(1234.5).replace(/\s/g, ' ')).toBe('1234,50 €');
+    expect(formatEuro(1234.5).replace(/\s/g, ' ')).toBe('1.234,50 €');
+    expect(formatEuro(999.5).replace(/\s/g, ' ')).toBe('999,50 €');
     expect(formatEuro(12345).replace(/\s/g, ' ')).toBe('12.345,00 €');
   });
   it('formats decimals', () => {

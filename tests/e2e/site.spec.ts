@@ -11,6 +11,8 @@ const pages = [
   '/calculadora-indemnizacion-despido/',
   '/calculadora-interes-compuesto/',
   '/calculadora-imc/',
+  '/calculadora-edad/',
+  '/dias-entre-fechas/',
   '/acerca-de/',
   '/aviso-legal/',
   '/privacidad/',
@@ -69,7 +71,7 @@ test('legal pages with pending content are not indexed', async ({ page }) => {
 });
 
 test('structured data is valid JSON on every calculator page', async ({ page }) => {
-  for (const path of pages.slice(0, 7)) {
+  for (const path of pages.slice(0, 9)) {
     await page.goto(path);
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     expect(blocks.length).toBeGreaterThan(0);
@@ -99,7 +101,7 @@ test('llms.txt and robots.txt', async ({ request }) => {
 
 test('sitemap lists every calculator, with lastmod for reviewed pages', async ({ request }) => {
   const xml = await (await request.get('/sitemap-0.xml')).text();
-  for (const path of pages.slice(0, 7)) expect(xml).toContain(`${path}</loc>`);
+  for (const path of pages.slice(0, 9)) expect(xml).toContain(`${path}</loc>`);
   expect(xml).not.toContain('/aviso-legal/');
   expect(xml).toMatch(/calculadora-iva\/<\/loc><lastmod>/);
 });

@@ -29,10 +29,12 @@ export function roundCents(n: number): number {
   return Math.round((n + Math.sign(n) * Number.EPSILON) * 100) / 100 || 0;
 }
 
-const euroFormat = new Intl.NumberFormat(site.locale, { style: 'currency', currency: 'EUR' });
+// Amounts of money always group thousands (1.234,50 €), so the figures in a
+// result or a table line up and read the same way.
+const euroFormat = new Intl.NumberFormat(site.locale, { style: 'currency', currency: 'EUR', useGrouping: 'always' });
 const decimalFormats = new Map<number, Intl.NumberFormat>();
 
-/** "1234.5" -> "1234,50 €" (es-ES). */
+/** 1234.5 -> "1.234,50 €" (es-ES). */
 export function formatEuro(n: number): string {
   return euroFormat.format(n).replace('-', '−');
 }

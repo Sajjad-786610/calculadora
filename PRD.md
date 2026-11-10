@@ -374,7 +374,8 @@ Automated checks: `npm test` (unit) and `npm run test:e2e` (browser, axe, links,
 | 5 | Calculators missing vs. the reference: scientific, severance (Spain) | Done |
 | 6 | Keyword research; IVA and percentages calculators; SEO + AEO; share images; browser tests in the project | Done |
 | 7 | Compound interest and BMI calculators; FAQ on the scientific page; titles ≤ 60 and descriptions ≤ 155 characters (tested); sitemap `lastmod`; `.htaccess` for Hostinger | Done |
-| 7b | Net salary (IRPF) with verified 2026 data | Next |
+| 7b | Age and days-between-dates calculators; thousands grouping for all euro amounts | Done |
+| 7c | Net salary (IRPF) with verified 2026 data | Next |
 | 8 | Launch: domain, hosting, legal details, contact email, real-device tests, Search Console | Waiting for owner decisions |
 
 Changes from the original plan:
@@ -389,7 +390,7 @@ Changes from the original plan:
 2. Owner/legal details for Aviso legal and privacy pages.
 3. Hosting provider.
 4. Analytics after the MVP: none, or a cookieless option? (affects legal pages). Not in the MVP — decided.
-5. Thousands grouping for 4-digit numbers (`1234` vs `1.234`).
+5. Thousands grouping for 4-digit numbers: euro amounts always grouped (`1.234,50 €`); the basic calculator keeps the es-ES default (`1234`). Decided.
 6. Which calculators next — see `docs/keyword-research.md` (recommended: interés compuesto, IMC, then sueldo neto).
 7. Ads in the future? If yes, a cookie consent banner and privacy changes are required first.
 8. Contact email for users to report errors (also needed for Aviso legal).

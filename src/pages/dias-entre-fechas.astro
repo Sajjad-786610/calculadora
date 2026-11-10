@@ -1,0 +1,79 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import DateRangeCalculator from '../components/DateRangeCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Se cuenta el primer día y el último?',
+    a: 'Por defecto se cuentan los días que pasan de una fecha a otra: del 1 al 3 de marzo son 2 días. Si marcas «Incluir el último día», se suma un día más (3), que es lo habitual al contar días de vacaciones o de un evento.',
+  },
+  {
+    q: '¿Cuántos días tiene un año?',
+    a: '365 días, o 366 en los años bisiestos (2024, 2028, 2032…). Un año es bisiesto si es divisible entre 4, salvo los divisibles entre 100 que no lo son entre 400.',
+  },
+  {
+    q: '¿Los días laborables incluyen los festivos?',
+    a: 'No se descuentan. La calculadora cuenta los días de lunes a viernes, pero los festivos cambian según la comunidad autónoma y el municipio, así que réstalos tú si los hay.',
+  },
+  {
+    q: '¿Sirve para calcular plazos legales?',
+    a: 'Sirve como orientación. Los plazos administrativos y judiciales tienen sus propias reglas (por ejemplo, excluir sábados, domingos y festivos, o el mes de agosto), así que comprueba la norma que se aplique a tu caso.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="dias-entre-fechas"
+  title={`Días entre fechas: calcular días entre dos fechas | ${site.name}`}
+  description="Calcula cuántos días hay entre dos fechas, en semanas o en años, meses y días, y cuántos son laborables. Con opción de incluir el último día."
+  heading="Días entre fechas"
+  intro="Cuenta los días que hay entre dos fechas, en semanas o en años, meses y días, y cuántos son laborables."
+  structuredData={[faqData]}
+>
+  <DateRangeCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para saber cuántos días hay entre dos fechas, <strong>resta la fecha inicial a la final</strong> contando los días
+      de cada mes. Si quieres incluir los dos extremos, suma un día.
+    </p>
+    <p>Ejemplo: del 1 de enero al 31 de diciembre de 2026 hay 364 días; incluyendo el 31 de diciembre, 365.</p>
+  </Fragment>
+
+  <h2>Cómo se cuentan los días</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Periodo</th><th scope="col">Días</th><th scope="col">Incluyendo el último día</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1 al 3 de marzo</td><td>2</td><td>3</td></tr>
+      <tr><td>1 de noviembre al 24 de noviembre</td><td>23 (3 semanas y 2 días)</td><td>24</td></tr>
+      <tr><td>1 de enero al 31 de diciembre de 2026</td><td>364</td><td>365</td></tr>
+      <tr><td>1 de enero de 2024 al 1 de enero de 2025 (bisiesto)</td><td>366</td><td>367</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Días que tiene cada mes</h2>
+  <p>
+    Enero, marzo, mayo, julio, agosto, octubre y diciembre tienen 31 días. Abril, junio, septiembre y noviembre tienen
+    30. Febrero tiene 28, o 29 en los años bisiestos. Por eso dos periodos de «un mes» pueden tener un número de días
+    distinto.
+  </p>
+
+  <h2>Días laborables</h2>
+  <p>
+    El resultado incluye los días de lunes a viernes del periodo. No descuenta festivos nacionales, autonómicos ni
+    locales. Para saber tu edad exacta en una fecha, usa la <a href="/calculadora-edad/">calculadora de edad</a>.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

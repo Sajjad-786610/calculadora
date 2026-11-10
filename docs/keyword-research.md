@@ -27,6 +27,8 @@
 | calculadora irpf | 49,500 | 37 | same | Planned |
 | calculadora interés compuesto | 90,500 | 18 | `/calculadora-interes-compuesto/` | Live |
 | calculadora imc | 49,500 | 21 | `/calculadora-imc/` | Live |
+| calculadora edad / calcular edad | not checked | – | `/calculadora-edad/` | Live (pure date maths) |
+| días entre fechas / calcular días entre fechas | not checked | – | `/dias-entre-fechas/` | Live (pure date maths) |
 | calculadora hipoteca | 74,000 | 53 | `/calculadora-hipoteca/` | Later (banks dominate results) |
 
 ## Decisions
@@ -35,3 +37,5 @@
 2. **Interés compuesto and IMC:** built (high volume, low difficulty, no yearly legal data).
 3. **Sueldo neto / IRPF:** the biggest opportunity. Only build it with the official 2026 tables (AEAT and Seguridad Social), verified line by line, plus a yearly review.
 4. **No near-duplicate pages:** variants such as "calcular iva 21", "calculadora 21 iva" or "calcular iva de un total" are covered by the same IVA page, not by separate pages.
+
+5. **Edad and días entre fechas:** built without a volume check because they need no legal data and are common evergreen searches. Check their volume in Ubersuggest or Search Console after launch.

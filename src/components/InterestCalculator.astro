@@ -77,8 +77,9 @@ import '../styles/forms.css';
   .years summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
   .table-scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; margin-top: 12px; }
   .years table { width: 100%; margin: 0; font-variant-numeric: tabular-nums; }
-  .years td, .years th { text-align: right; white-space: nowrap; }
-  .years td:first-child, .years th:first-child { text-align: left; }
+  /* Rows are created by the script, so they need :global to get these styles. */
+  .years :global(td), .years th { text-align: right; white-space: nowrap; }
+  .years :global(td:first-child), .years th:first-child { text-align: left; }
 </style>
 
 <script>

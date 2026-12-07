@@ -1,0 +1,104 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import SueldoNetoCalculator from '../components/SueldoNetoCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Cómo se pasa de sueldo bruto a neto?',
+    a: 'Al salario bruto anual se le restan las cotizaciones de la Seguridad Social a cargo del trabajador (contingencias comunes, desempleo, formación y MEI) y la retención del IRPF calculada según la normativa de la AEAT. El resultado es el sueldo neto anual, que se divide entre 12 o 14 pagas.',
+  },
+  {
+    q: '¿Qué diferencia hay entre cobrar en 12 o 14 pagas?',
+    a: 'El sueldo neto anual total es exactamente el mismo. Si eliges 14 pagas, cobrarás 12 pagas mensuales ordinarias más dos pagas extra (generalmente en verano y Navidad). Si eliges 12 pagas, esas pagas extra están prorrateadas mes a mes en cada una de las 12 mensualidades.',
+  },
+  {
+    q: '¿Por qué varía el IRPF según la situación familiar?',
+    a: 'La Agencia Tributaria (AEAT) aplica mínimos personales y familiares (mínimo del contribuyente, por hijos, ascendientes o discapacidad) que reducen la base sobre la que se calcula el impuesto, disminuyendo la retención para quienes tienen cargas familiares.',
+  },
+  {
+    q: '¿Es definitivo el IRPF que calcula esta herramienta?',
+    a: 'Es una estimación orientativa basada en el algoritmo general de retenciones de la AEAT para 2026. La retención definitiva en tu nómina puede variar según deducciones autonómicas concretas, ingresos adicionales o regularizaciones de la empresa.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-sueldo-neto"
+  title={`Calculadora de sueldo neto 2026 | ${site.name}`}
+  description="Calcula tu sueldo neto mensual y anual a partir del salario bruto en España para 2026, con desglose de IRPF y Seguridad Social."
+  heading="Calculadora de sueldo neto (2026)"
+  intro="Estima tu sueldo neto mensual y anual aplicando las cotizaciones de la Seguridad Social y las retenciones del IRPF vigentes en España para 2026."
+  structuredData={[faqData]}
+>
+  <SueldoNetoCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para calcular tu <strong>sueldo neto</strong> a partir del salario bruto, se restan las <strong>cotizaciones a la Seguridad Social</strong> (6,48 % con contrato indefinido) y la <strong>retención del IRPF</strong> estimada según tus ingresos, situación familiar y número de hijos.
+    </p>
+    <p>
+      Por ejemplo, para un salario bruto de 30.000 € anuales (contrato indefinido, soltero sin hijos, 14 pagas), la Seguridad Social anual asciende a 1.944 € y el IRPF estimado a unos 3.738 €, resultando un neto anual de 24.318 € (aprox. <strong>1.737,00 € al mes</strong> en 14 pagas).
+    </p>
+  </Fragment>
+
+  <p class="note">
+    <strong>Estimación orientativa.</strong> Este cálculo utiliza los tipos y tramos oficiales de la Agencia Tributaria (AEAT) y la Seguridad Social para 2026. Las retenciones reales pueden variar ligeramente según las deducciones autonómicas de tu comunidad y las circunstancias particulares comunicadas a tu empresa mediante el modelo 145.
+  </p>
+
+  <h2>Cómo se calcula el sueldo neto</h2>
+  <p>El cálculo consta de dos deducciones principales sobre el salario bruto anual:</p>
+
+  <h3>1. Cotizaciones a la Seguridad Social (trabajador)</h3>
+  <p>Se aplica un tipo general sobre la base de cotización:</p>
+  <ul>
+    <li><strong>Contingencias comunes:</strong> 4,70 %</li>
+    <li><strong>Desempleo:</strong> 1,55 % (indefinido) o 1,60 % (temporal)</li>
+    <li><strong>Formación profesional:</strong> 0,10 %</li>
+    <li><strong>MEI (Mecanismo de Equidad Intergeneracional):</strong> 0,13 %</li>
+    <li><strong>Total trabajador:</strong> 6,48 % (indefinido) o 6,53 % (temporal)</li>
+  </ul>
+
+  <h3>2. Retención de IRPF (Agencia Tributaria)</h3>
+  <p>
+    Se parte del rendimiento neto del trabajo (bruto menos Seguridad Social y 2.000 € de gastos deducibles), aplicando la reducción por rendimientos del trabajo, el mínimo personal y familiar, y la escala progresiva de tramos de gravamen.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th scope="col">Concepto</th><th scope="col">Porcentaje / Cuantía</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Seguridad Social (Indefinido)</td><td>6,48 %</td></tr>
+      <tr><td>Gastos deducibles IRPF</td><td>2.000,00 € / año</td></tr>
+      <tr><td>Mínimo personal (contribuyente)</td><td>5.550,00 € / año</td></tr>
+      <tr><td>Primer tramo IRPF (Estatal + Autonómico)</td><td>19 % (hasta 12.450 €)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Ejemplo práctico</h3>
+  <p>
+    Salario bruto de 24.000 € anuales en 14 pagas (soltero sin hijos, contrato indefinido):
+  </p>
+  <ul>
+    <li>Seguridad Social (6,48 %): 1.555,20 €</li>
+    <li>IRPF estimado (aprox. 11,5 %): 2.760,00 €</li>
+    <li>Sueldo neto anual: 19.684,80 €</li>
+    <li><strong>Sueldo neto mensual (14 pagas):</strong> 19.684,80 ÷ 14 = <strong>1.406,06 €</strong></li>
+  </ul>
+
+  <h3>Fuentes oficiales</h3>
+  <p class="muted">
+    Datos basados en la <a href="https://www.agenciatributaria.es" rel="noopener">Agencia Tributaria (AEAT)</a> para el cálculo de retenciones y la <a href="https://www.seg-social.es" rel="noopener">Seguridad Social</a> para los tipos de cotización de 2026. Consulta el documento detallado en <a href="/docs/sueldo-neto-data-2026.md">docs/sueldo-neto-data-2026.md</a>.
+  </p>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

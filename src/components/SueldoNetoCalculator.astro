@@ -1,0 +1,165 @@
+---
+// Form for net salary calculator. Logic lives in src/lib/sueldo-neto.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-net-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="net-gross">Salario bruto anual</label>
+        <div class="fc-unit">
+          <input id="net-gross" name="gross" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 30.000" required />
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="net-periods">Número de pagas</label>
+        <select id="net-periods" name="periods">
+          <option value="14" selected>14 pagas (con extras)</option>
+          <option value="12">12 pagas (prorrateadas)</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Tipo de contrato</legend>
+      <div class="fc-options">
+        <label class="fc-option">
+          <input type="radio" name="employment" value="indefinido" checked />
+          <span><strong>Indefinido</strong><small>Cotización desempleo 1,55 %</small></span>
+        </label>
+        <label class="fc-option">
+          <input type="radio" name="employment" value="temporal" />
+          <span><strong>Temporal</strong><small>Cotización desempleo 1,60 %</small></span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="net-family">Situación familiar (AEAT)</label>
+        <select id="net-family" name="family">
+          <option value="1" selected>Situación 1: Soltero/a sin hijos</option>
+          <option value="2">Situación 2: Casado/a con dos ingresos</option>
+          <option value="3">Situación 3: Casado/a con un solo ingreso</option>
+        </select>
+      </div>
+      <div class="fc-field">
+        <label for="net-children">Hijos o descendientes</label>
+        <select id="net-children" name="children">
+          <option value="0" selected>Ninguno</option>
+          <option value="1">1 hijo</option>
+          <option value="2">2 hijos</option>
+          <option value="3">3 hijos o más</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="fc-field" style="margin-top: 14px;">
+      <label for="net-disability">Grado de discapacidad</label>
+      <select id="net-disability" name="disability">
+        <option value="ninguna" selected>Sin discapacidad (&lt; 33 %)</option>
+        <option value="33">Igual o superior al 33 %</option>
+        <option value="65">Igual o superior al 65 %</option>
+      </select>
+    </div>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="net-result-title">
+    <h2 id="net-result-title" class="fc-result-title">Sueldo neto estimado</h2>
+    <div aria-live="polite" data-net-output>
+      <p class="fc-amount" data-amount>—</p>
+      <p class="fc-message muted" data-message>Introduce tu salario bruto anual.</p>
+<script>
+  import { calculateSueldoNeto, SueldoNetoInputError, type EmploymentType, type FamilySituation, type DisabilityLevel } from '../lib/sueldo-neto';
+  import { formatEuro, parseSpanishNumber } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-net-form]')!;
+  const out = document.querySelector<HTMLElement>('[data-net-output]')!;
+  const amountEl = out.querySelector<HTMLElement>('[data-amount]')!;
+  const messageEl = out.querySelector<HTMLElement>('[data-message]')!;
+  const detailsEl = out.querySelector<HTMLElement>('[data-details]')!;
+  const noticeEl = out.querySelector<HTMLElement>('[data-notice]')!;
+  const grossInput = form.querySelector<HTMLInputElement>('#net-gross')!;
+
+  function update() {
+    const data = new FormData(form);
+    const grossRaw = String(data.get('gross'));
+    const annualGross = parseSpanishNumber(grossRaw);
+    const payPeriods = Number(data.get('periods')) === 12 ? 12 : 14;
+    const employmentType = String(data.get('employment')) as EmploymentType;
+    const familySituation = String(data.get('family')) as FamilySituation;
+    const children = Number(data.get('children'));
+    const disability = String(data.get('disability')) as DisabilityLevel;
+
+    grossInput.setAttribute('aria-invalid', String(grossRaw.trim() !== '' && !(annualGross > 0)));
+
+    if (grossRaw.trim() === '') {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Introduce tu salario bruto anual.';
+      messageEl.hidden = false;
+      detailsEl.hidden = true;
+      noticeEl.hidden = true;
+      return;
+    }
+
+    if (!(annualGross > 0)) {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Escribe un salario bruto válido superior a 0 €.';
+      messageEl.classList.add('is-error');
+      messageEl.hidden = false;
+      detailsEl.hidden = true;
+      noticeEl.hidden = true;
+      return;
+    }
+
+    try {
+      const r = calculateSueldoNeto({
+        annualGross,
+        payPeriods,
+        employmentType,
+        familySituation,
+        children,
+        disability,
+      });
+
+      amountEl.textContent = formatEuro(r.monthlyNet);
+      messageEl.hidden = true;
+      detailsEl.hidden = false;
+      noticeEl.hidden = false;
+
+      out.querySelector('[data-annual-net]')!.textContent = formatEuro(r.annualNet);
+      out.querySelector('[data-annual-gross]')!.textContent = formatEuro(r.annualGross);
+      out.querySelector('[data-ss-total]')!.textContent = `${formatEuro(r.socialSecurity.total)} (${formatEuro(r.monthlySocialSecurity)}/mes)`;
+      out.querySelector('[data-irpf-total]')!.textContent = `${formatEuro(r.irpf.amount)} (${r.irpf.effectiveRate} % tipo)`;
+      out.querySelector('[data-monthly-net]')!.textContent = formatEuro(r.monthlyNet);
+      out.querySelector('[data-periods-label]')!.textContent = String(payPeriods);
+    } catch (e) {
+      if (e instanceof SueldoNetoInputError) {
+        messageEl.textContent = 'Introduce un salario bruto válido.';
+        messageEl.hidden = false;
+        detailsEl.hidden = true;
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
+
+      <dl class="fc-details" data-details hidden>
+        <div><dt>Sueldo neto anual</dt><dd data-annual-net></dd></div>
+        <div><dt>Salario bruto anual</dt><dd data-annual-gross></dd></div>
+        <div><dt>Seguridad Social</dt><dd data-ss-total></dd></div>
+        <div><dt>Retención IRPF</dt><dd data-irpf-total></dd></div>
+        <div class="fc-total"><dt>Sueldo neto mensual (<span data-periods-label>14</span> pagas)</dt><dd data-monthly-net></dd></div>
+      </dl>
+      <p class="fc-notice" data-notice hidden>Cálculo estimado según los tipos de 2026.</p>
+    </div>
+  </section>
+</div>

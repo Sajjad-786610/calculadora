@@ -1,9 +1,9 @@
 // Central site settings. Change the brand name, domain or language here only.
 export const site = {
   /** Working brand name (temporary). */
-  name: 'Calcora',
+  name: 'Calculadora',
   /** Final domain is TBD. Used for canonical URLs and the sitemap. */
-  url: 'https://calcora.example',
+  url: 'https://calculadora.es',
   /** BCP 47 locale used for number formatting and <html lang>. */
   locale: 'es-ES',
   /** Open Graph locale format. */
@@ -11,5 +11,5 @@ export const site = {
   /** Pages that must not be indexed yet (legal text pending). */
   noindexPaths: ['/aviso-legal/', '/privacidad/', '/cookies/'],
   /** Prefix for browser storage keys. */
-  storagePrefix: 'calcora',
+  storagePrefix: 'calculadora',
 } as const;

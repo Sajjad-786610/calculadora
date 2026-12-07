@@ -76,7 +76,15 @@ export const calculators: CalculatorEntry[] = [
     status: 'live',
     reviewed: '2026-10-27',
   },
-  { slug: 'calculadora-sueldo-neto', name: 'Calculadora de sueldo neto', summary: 'Sueldo neto a partir del bruto (IRPF y Seguridad Social).', category: 'finanzas', status: 'planned' },
+  {
+    slug: 'calculadora-sueldo-neto',
+    name: 'Calculadora de sueldo neto',
+    navLabel: 'Sueldo neto',
+    summary: 'Sueldo neto mensual y anual a partir del bruto, con desglose de IRPF y Seguridad Social.',
+    category: 'finanzas',
+    status: 'live',
+    reviewed: '2026-11-07',
+  },
   {
     slug: 'calculadora-interes-compuesto',
     name: 'Calculadora de interés compuesto',

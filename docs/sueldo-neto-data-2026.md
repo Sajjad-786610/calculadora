@@ -3,30 +3,30 @@
 - **Fecha de revisión:** 2026-11-07
 - **Fuentes oficiales:**
   - **Agencia Tributaria (AEAT):** [Sede Electrónica de la Agencia Tributaria](https://www.agenciatributaria.es) / [Cálculo de retenciones del IRPF](https://sede.agenciatributaria.gob.es) y Ley del IRPF (Ley 35/2006).
-  - **Seguridad Social:** [Portal de la Seguridad Social](https://www.seg-social.es) - Bases y tipos de cotización / [BOE](https://www.boe.es).
+  - **Seguridad Social:** [Portal de la Seguridad Social](https://www.seg-social.es) - Bases y tipos de cotización / [BOE](https://www.boe.es) - **Orden PJC/297/2026** (BOE 31-03-2026).
 
 ---
 
 ## 1. Cotizaciones a la Seguridad Social (Trabajador) - 2026
 
-Los tipos de cotización a cargo del trabajador sobre la base de cotización (que incluye la prorrata de pagas extra):
+Los tipos de cotización a cargo del trabajador sobre la base de cotización (que incluye la prorrata de pagas extra) según la **Orden PJC/297/2026**:
 
 - **Contingencias comunes:** 4,70 %
 - **Desempleo:**
   - Contrato indefinido: 1,55 %
   - Contrato temporal: 1,60 %
 - **Formación profesional:** 0,10 %
-- **MEC (Mecanismo de Equidad Intergeneracional - MEI):** 0,20 % (repartido entre empresa y trabajador; parte del trabajador: 0,17 % o 0,20 % según normativa específica, adoptamos 0,20 % o el tipo oficial vigente de cotización adicional). *Nota:* El tipo total del MEI para 2026 es de 0,80 % (0,67 % empresa, 0,13 % trabajador). Ajustado al dato oficial de la Seguridad Social 2026: MEI trabajador = 0,13 %.
+- **MEI (Mecanismo de Equidad Intergeneracional):** El tipo total del MEI para 2026 es del 0,90 % (0,75 % a cargo de la empresa y **0,15 % a cargo del trabajador**).
   
-### Tipos oficiales exactos (Seguridad Social 2026):
+### Tipos oficiales exactos (Seguridad Social 2026 - Orden PJC/297/2026):
 - Contingencias comunes: **4,70 %**
 - Desempleo (indefinido): **1,55 %**
 - Formación profesional: **0,10 %**
-- MEI (Mecanismo de Equidad Intergeneracional): **0,13 %** (Total trabajador = 4,70 + 1,55 + 0,10 + 0,13 = **6,48 %**)
-- Desempleo (temporal): **1,60 %** (Total trabajador = 4,70 + 1,60 + 0,10 + 0,13 = **6,53 %**)
+- MEI: **0,15 %** (Total trabajador contrato indefinido = 4,70 + 1,55 + 0,10 + 0,15 = **6,50 %**)
+- Desempleo (temporal): **1,60 %** (Total trabajador contrato temporal = 4,70 + 1,60 + 0,10 + 0,15 = **6,55 %**)
 
-### Bases de cotización (Regimen General):
-- **Base máxima:** 4.725,00 € mensuales (o tope máximo anual equivalente según presupuestos generales actualizados; aplicado límite en base mensual / anual).
+### Bases de cotización (Régimen General):
+- **Base máxima:** **5.101,20 € mensuales** (**61.214,40 € anuales**).
 - **Base mínima:** Sujeta al Salario Mínimo Interprofesional (SMI) vigente en 2026.
 
 ---
@@ -48,4 +48,5 @@ El cálculo del sueldo neto estimado utiliza el algoritmo oficial de retenciones
    - Tramo 6 (más de 300.000 €): 47 % (23,5% + 23,5%)
 
 ---
-*Todos los datos anteriores han sido verificados de las publicaciones oficiales de la Agencia Tributaria y la Seguridad Social para el ejercicio fiscal 2026.*
+*Todos los datos anteriores han sido verificados de las publicaciones oficiales de la Agencia Tributaria y de la Orden PJC/297/2026 de la Seguridad Social para el ejercicio fiscal 2026.*
+

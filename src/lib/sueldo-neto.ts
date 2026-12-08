@@ -43,13 +43,13 @@ export class SueldoNetoInputError extends Error {
 }
 
 export function calculateSocialSecurity(annualGross: number, employmentType: EmploymentType) {
-  const MAX_BASE_ANNUAL = 56700;
+  const MAX_BASE_ANNUAL = 61214.40;
   const taxableBase = Math.min(annualGross, MAX_BASE_ANNUAL);
 
   const commonRate = 0.047;
   const unemploymentRate = employmentType === 'indefinido' ? 0.0155 : 0.0160;
   const trainingRate = 0.0010;
-  const meiRate = 0.0013;
+  const meiRate = 0.0015;
 
   const commonContingencies = roundCents(taxableBase * commonRate);
   const unemployment = roundCents(taxableBase * unemploymentRate);
@@ -60,6 +60,7 @@ export function calculateSocialSecurity(annualGross: number, employmentType: Emp
 
   return { taxableBase, total, commonContingencies, unemployment, training, mei };
 }
+
 
 export function calculateIrpf(
   annualGross: number,

@@ -4,16 +4,16 @@ import { calculateSocialSecurity, calculateSueldoNeto } from './sueldo-neto';
 describe('calculateSocialSecurity', () => {
   it('calculates employee contributions for 30000 gross indefinite', () => {
     const ss = calculateSocialSecurity(30000, 'indefinido');
-    // 30000 * (0.047 + 0.0155 + 0.0010 + 0.0013) = 30000 * 0.0648 = 1944
-    expect(ss.total).toBe(1944);
+    // 30000 * (0.047 + 0.0155 + 0.0010 + 0.0015) = 30000 * 0.065 = 1950
+    expect(ss.total).toBe(1950);
     expect(ss.commonContingencies).toBe(1410); // 30000 * 0.047
   });
 
   it('respects maximum contribution base', () => {
     const ss = calculateSocialSecurity(80000, 'indefinido');
-    // Capped at 56700 * 0.0648 = 3674.16
-    expect(ss.taxableBase).toBe(56700);
-    expect(ss.total).toBe(3674.16);
+    // Capped at 61214.40 * 0.065 = 3978.936 -> 3978.94
+    expect(ss.taxableBase).toBe(61214.40);
+    expect(ss.total).toBe(3978.94);
   });
 });
 
@@ -50,3 +50,4 @@ describe('calculateSueldoNeto', () => {
 function roundCents(n: number) {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
+

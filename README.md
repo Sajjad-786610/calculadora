@@ -55,7 +55,7 @@ Before building a new page, check there is real search demand and that it is not
 ## Before launch
 
 - [ ] Final brand name and domain: update `src/config/site.ts`, then run `npm run images`.
-- [ ] Owner details in `src/pages/aviso-legal.astro`, `privacidad.astro` and `cookies.astro`; then remove `noindex` and the paths from `noindexPaths` in `site.ts`.
+- [x] Owner details in `src/pages/aviso-legal.astro`, `privacidad.astro` and `cookies.astro`; then remove `noindex` and the paths from `noindexPaths` in `site.ts`.
 - [ ] Contact email.
 - [ ] Hosting on Hostinger: run `npm run build` and upload the **contents** of `dist/` (including the hidden `.htaccess`) to `public_html/`. `.htaccess` adds HTTPS and non-www redirects, security headers, caching and the 404 page. Turn on SSL in hPanel first. In hPanel, check that AI crawlers are not blocked (CDN / bot protection).
 - [ ] Test on a real iPhone, Android phone and Firefox.

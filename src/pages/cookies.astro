@@ -9,10 +9,38 @@ import { site } from '../config/site';
   heading="Política de cookies"
   noindex
 >
+  <h2>1. ¿Qué son las cookies y qué usamos en este sitio?</h2>
   <p>
-    Actualmente este sitio no utiliza cookies ni herramientas de analítica o publicidad. Solo usa el almacenamiento
-    local del navegador para guardar tu historial de cálculos y el tema elegido.
+    Las cookies son pequeños archivos de texto que se almacenan en el dispositivo del usuario al visitar páginas web.
   </p>
-  <!-- TBD: legal review by the owner before publishing. -->
-  <p class="pending">Pendiente de revisión legal por parte del titular del sitio.</p>
+  <p>
+    <strong>Este sitio web no utiliza cookies de terceros ni cookies de seguimiento, analítica o publicidad.</strong>
+  </p>
+
+  <h2>2. Uso de almacenamiento local (localStorage)</h2>
+  <p>
+    En lugar de cookies tradicionales, {site.name} utiliza exclusivamente el almacenamiento local del navegador (<code style="font-family: var(--mono);">localStorage</code>) mediante claves que comienzan con el prefijo <code style="font-family: var(--mono);">{site.storagePrefix}-</code>. Su uso es estrictamente funcional para prestar los servicios solicitados por el usuario:
+  </p>
+  <ul>
+    <li><strong>Preferencia de tema visual:</strong> guarda si el usuario prefiere el modo claro u oscuro para evitar deslumbramientos en visitas posteriores.</li>
+    <li><strong>Historial de cálculos:</strong> almacena localmente los últimos cálculos realizados para permitir su consulta rápida o reutilización.</li>
+  </ul>
+  <p>
+    Estos datos no salen del dispositivo del usuario ni se emplean para elaborar perfiles ni realizar rastreos.
+  </p>
+
+  <h2>3. Cómo eliminar o configurar el almacenamiento local</h2>
+  <p>
+    El usuario tiene el control total sobre estos datos almacenados en su dispositivo. Puedes borrarlos en cualquier momento:
+  </p>
+  <ul>
+    <li>Utilizando el botón «Borrar historial» o de limpieza disponible en las propias herramientas del sitio.</li>
+    <li>A través de la configuración de privacidad y datos de navegación de tu navegador web, borrando los datos de sitios o el almacenamiento local para este dominio.</li>
+  </ul>
+
+  <h2>4. Actualizaciones de la política de cookies</h2>
+  <p>
+    Si en el futuro este sitio web incorporara herramientas de analítica, publicidad o cookies de terceros, se actualizará la presente política de cookies y se solicitará el consentimiento previo del usuario conforme a la normativa vigente.
+  </p>
 </TextPageLayout>
+

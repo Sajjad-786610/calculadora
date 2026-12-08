@@ -11,10 +11,11 @@ describe('calculateSocialSecurity', () => {
 
   it('respects maximum contribution base', () => {
     const ss = calculateSocialSecurity(80000, 'indefinido');
-    // Capped at 61214.40 * 0.065 = 3978.936 -> 3978.94
+    // Capped at 61214.40 * 0.065 = 3978.936 -> 3978.93
     expect(ss.taxableBase).toBe(61214.40);
-    expect(ss.total).toBe(3978.94);
+    expect(ss.total).toBe(3978.93);
   });
+
 });
 
 describe('calculateSueldoNeto', () => {

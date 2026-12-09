@@ -1,0 +1,156 @@
+---
+// Form for fractions calculator. Logic lives in src/lib/fracciones.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-frac-form novalidate>
+    <fieldset style="border: none; padding: 0; margin: 0 0 16px 0;">
+      <legend style="font-weight: 600; margin-bottom: 8px;">Primera fracción (A)</legend>
+      <div class="fc-row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="fc-field">
+          <label for="frac-a-whole">Entero (opc.)</label>
+          <input id="frac-a-whole" name="a-whole" type="text" inputmode="numeric" placeholder="0" autocomplete="off" />
+        </div>
+        <div class="fc-field">
+          <label for="frac-a-num">Numerador</label>
+          <input id="frac-a-num" name="a-num" type="text" inputmode="numeric" placeholder="1" value="1" required autocomplete="off" />
+        </div>
+        <div class="fc-field">
+          <label for="frac-a-den">Denominador</label>
+          <input id="frac-a-den" name="a-den" type="text" inputmode="numeric" placeholder="2" value="2" required autocomplete="off" />
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="fc-field" style="margin-bottom: 16px;">
+      <label for="frac-op">Operación</label>
+      <select id="frac-op" name="op">
+        <option value="suma" selected>Suma (+)</option>
+        <option value="resta">Resta (−)</option>
+        <option value="multiplicacion">Multiplicación (×)</option>
+        <option value="division">División (÷)</option>
+      </select>
+    </div>
+
+    <fieldset style="border: none; padding: 0; margin: 0;">
+      <legend style="font-weight: 600; margin-bottom: 8px;">Segunda fracción (B)</legend>
+      <div class="fc-row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="fc-field">
+          <label for="frac-b-whole">Entero (opc.)</label>
+          <input id="frac-b-whole" name="b-whole" type="text" inputmode="numeric" placeholder="0" autocomplete="off" />
+        </div>
+        <div class="fc-field">
+          <label for="frac-b-num">Numerador</label>
+          <input id="frac-b-num" name="b-num" type="text" inputmode="numeric" placeholder="1" value="1" required autocomplete="off" />
+        </div>
+        <div class="fc-field">
+          <label for="frac-b-den">Denominador</label>
+          <input id="frac-b-den" name="b-den" type="text" inputmode="numeric" placeholder="3" value="3" required autocomplete="off" />
+        </div>
+      </div>
+    </fieldset>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="frac-result-title">
+    <h2 id="frac-result-title" class="fc-result-title">Resultado</h2>
+    <div aria-live="polite" data-frac-output>
+      <p class="fc-amount" data-amount>—</p>
+      <p class="fc-message muted" data-message>Introduce las fracciones y selecciona la operación.</p>
+
+      <div class="fc-details" data-details style="margin-top: 16px; display: none;">
+        <dl style="display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font-size: 0.95rem;">
+          <dt style="color: var(--text-muted);">Fracción simplificada:</dt>
+          <dd style="margin: 0; font-weight: 600;" data-res-frac>—</dd>
+
+          <dt style="color: var(--text-muted);">Número mixto:</dt>
+          <dd style="margin: 0; font-weight: 600;" data-res-mixed>—</dd>
+
+          <dt style="color: var(--text-muted);">Valor decimal:</dt>
+          <dd style="margin: 0; font-weight: 600;" data-res-decimal>—</dd>
+
+          <dt style="color: var(--text-muted);">Porcentaje:</dt>
+          <dd style="margin: 0; font-weight: 600;" data-res-percent>—</dd>
+<script>
+  import {
+    addFractions,
+    subtractFractions,
+    multiplyFractions,
+    divideFractions,
+    FractionInputError,
+    type Fraction,
+  } from '../lib/fracciones';
+  import { parseSpanishNumber, formatDecimal } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-frac-form]')!;
+  const out = document.querySelector<HTMLElement>('[data-frac-output]')!;
+  const amountEl = out.querySelector<HTMLElement>('[data-amount]')!;
+  const messageEl = out.querySelector<HTMLElement>('[data-message]')!;
+  const detailsEl = out.querySelector<HTMLElement>('[data-details]')!;
+  const resFrac = out.querySelector<HTMLElement>('[data-res-frac]')!;
+  const resMixed = out.querySelector<HTMLElement>('[data-res-mixed]')!;
+  const resDecimal = out.querySelector<HTMLElement>('[data-res-decimal]')!;
+  const resPercent = out.querySelector<HTMLElement>('[data-res-percent]')!;
+
+  function parseFracField(wholeRaw: string, numRaw: string, denRaw: string): Fraction {
+    const whole = wholeRaw.trim() === '' ? undefined : parseSpanishNumber(wholeRaw);
+    const numerator = parseSpanishNumber(numRaw);
+    const denominator = parseSpanishNumber(denRaw);
+    return { whole, numerator, denominator };
+  }
+
+  function update() {
+    const data = new FormData(form);
+    const aWhole = String(data.get('a-whole') || '');
+    const aNum = String(data.get('a-num') || '');
+    const aDen = String(data.get('a-den') || '');
+    const op = String(data.get('op') || 'suma');
+    const bWhole = String(data.get('b-whole') || '');
+    const bNum = String(data.get('b-num') || '');
+    const bDen = String(data.get('b-den') || '');
+
+    try {
+      const a = parseFracField(aWhole, aNum, aDen);
+      const b = parseFracField(bWhole, bNum, bDen);
+
+      let result;
+      if (op === 'suma') result = addFractions(a, b);
+      else if (op === 'resta') result = subtractFractions(a, b);
+      else if (op === 'multiplicacion') result = multiplyFractions(a, b);
+      else result = divideFractions(a, b);
+
+      amountEl.textContent = `${result.numerator}/${result.denominator}`;
+      messageEl.textContent = 'Resultado de la operación';
+      detailsEl.style.display = 'block';
+
+      resFrac.textContent = `${result.numerator}/${result.denominator}`;
+      if (result.mixed.whole !== 0 && result.mixed.numerator !== 0) {
+        resMixed.textContent = `${result.mixed.whole} ${result.mixed.numerator}/${result.mixed.denominator}`;
+      } else if (result.mixed.whole !== 0) {
+        resMixed.textContent = `${result.mixed.whole}`;
+      } else {
+        resMixed.textContent = `${result.mixed.numerator}/${result.mixed.denominator}`;
+      }
+      resDecimal.textContent = formatDecimal(result.decimal, 4);
+      resPercent.textContent = `${formatDecimal(result.percentage, 2)} %`;
+    } catch (err) {
+      amountEl.textContent = '—';
+      detailsEl.style.display = 'none';
+      if (err instanceof FractionInputError && err.code === 'ZERO_DENOMINATOR') {
+        messageEl.textContent = 'Error: el denominador no puede ser cero.';
+      } else {
+        messageEl.textContent = 'Introduce números válidos en los campos.';
+      }
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+</script>
+
+        </dl>
+      </div>
+    </div>
+  </section>
+</div>

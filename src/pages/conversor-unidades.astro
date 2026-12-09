@@ -1,0 +1,107 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import ConversorCalculator from '../components/ConversorCalculator.astro';
+import { site } from '../config/site';
+
+const faq = [
+  {
+    q: '¿Cómo se convierten las unidades de longitud?',
+    a: 'Se utiliza el metro como unidad base. Cada unidad tiene un factor de conversión exacto (por ejemplo, 1 pulgada = 2,54 cm; 1 milla = 1,60934 km).',
+  },
+  {
+    q: '¿Cómo funciona la conversión de temperatura?',
+    a: 'A diferencia de otras magnitudes, la temperatura requiere fórmulas algebraicas y no simples factores multiplicativos (por ejemplo, °F = °C × 9/5 + 32).',
+  },
+  {
+    q: '¿Qué factores exactos se utilizan para peso y volumen?',
+    a: 'Se emplean factores estándar y legales: 1 libra = 453,592 gramos y 1 galón estadounidense = 3,78541 litros.',
+  },
+  {
+    q: '¿Se pueden convertir valores negativos?',
+    a: 'Sí, especialmente útil para temperaturas bajo cero (como −40 °C = −40 °F) y ciertas mediciones.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="conversor-unidades"
+  title={`Conversor de unidades: longitud, peso, temperatura, volumen y velocidad | ${site.name}`}
+  description="Convierte unidades de longitud, peso, temperatura, volumen y velocidad con factores de conversión exactos y formato numérico español."
+  heading="Conversor de unidades"
+  intro="Convierte fácilmente entre diferentes unidades de longitud, peso, temperatura, volumen y velocidad con resultados instantáneos."
+  structuredData={[faqData]}
+>
+  <ConversorCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Utiliza este conversor para transformar unidades de longitud, peso, temperatura, volumen y velocidad de forma instantánea y precisa.
+    </p>
+    <p>
+      Ejemplo: <strong>1 km = 1.000 m</strong> y <strong>1 pulgada = 2,54 cm</strong>.
+    </p>
+  </Fragment>
+
+  <h2>Categorías de conversión y tablas de referencia</h2>
+  <p>
+    Cada categoría utiliza unidades base y factores oficiales de conversión exacta.
+  </p>
+
+  <h3>1. Longitud</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">Unidad</th><th scope="col">Equivalencia en metros</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1 kilómetro (km)</td><td>1.000 m</td></tr>
+      <tr><td>1 metro (m)</td><td>1 m</td></tr>
+      <tr><td>1 centímetro (cm)</td><td>0,01 m</td></tr>
+      <tr><td>1 milímetro (mm)</td><td>0,001 m</td></tr>
+      <tr><td>1 pulgada (in)</td><td>0,0254 m (2,54 cm)</td></tr>
+      <tr><td>1 pie (ft)</td><td>0,3048 m</td></tr>
+      <tr><td>1 milla (mi)</td><td>1.609,34 m (1,60934 km)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2. Peso y masa</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">Unidad</th><th scope="col">Equivalencia en gramos</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1 tonelada (t)</td><td>1.000.000 g</td></tr>
+      <tr><td>1 kilogramo (kg)</td><td>1.000 g</td></tr>
+      <tr><td>1 gramo (g)</td><td>1 g</td></tr>
+      <tr><td>1 libra (lb)</td><td>453,592 g</td></tr>
+      <tr><td>1 onza (oz)</td><td>28,3495 g</td></tr>
+    </tbody>
+  </table>
+
+  <h3>3. Temperatura</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">Conversión</th><th scope="col">Fórmula</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Celsius a Fahrenheit</td><td>°F = °C × 9/5 + 32</td><td>0 °C = 32 °F | 100 °C = 212 °F</td></tr>
+      <tr><td>Fahrenheit a Celsius</td><td>°C = (°F − 32) × 5/9</td><td>32 °F = 0 °C</td></tr>
+      <tr><td>Celsius a Kelvin</td><td>K = °C + 273,15</td><td>0 °C = 273,15 K</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Preguntas frecuentes</h2>
+  <div class="faq-list">
+    {faq.map((item) => (
+      <details style="margin-bottom: 16px; border: 1px solid var(--border); border-radius: var(--radius-m); padding: 12px 16px;">
+        <summary style="font-weight: 600; cursor: pointer;">{item.q}</summary>
+        <p style="margin-top: 8px; margin-bottom: 0; color: var(--text-muted);">{item.a}</p>
+      </details>
+    ))}
+  </div>
+</CalculatorLayout>

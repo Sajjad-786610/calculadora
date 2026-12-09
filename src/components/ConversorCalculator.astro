@@ -1,0 +1,183 @@
+---
+// Form for unit converter. Logic lives in src/lib/conversor.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-conv-form novalidate>
+    <div class="fc-field" style="margin-bottom: 16px;">
+      <label for="conv-category">Categoría</label>
+      <select id="conv-category" name="category">
+        <option value="longitud" selected>Longitud</option>
+        <option value="peso">Peso / Masa</option>
+        <option value="temperatura">Temperatura</option>
+        <option value="volumen">Volumen</option>
+        <option value="velocidad">Velocidad</option>
+      </select>
+    </div>
+
+    <div class="fc-field" style="margin-bottom: 16px;">
+      <label for="conv-amount">Cantidad</label>
+      <input id="conv-amount" name="amount" type="text" inputmode="decimal" value="1" placeholder="Ej.: 10" required autocomplete="off" />
+    </div>
+
+    <div class="fc-row" style="align-items: flex-end;">
+      <div class="fc-field">
+        <label for="conv-from">De</label>
+        <select id="conv-from" name="from"></select>
+      </div>
+      <div class="fc-field" style="max-width: 48px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 2px;">
+        <button type="button" data-swap title="Intercambiar unidades" style="background: none; border: 1px solid var(--border); border-radius: var(--radius-m); width: 42px; height: 42px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: var(--text);">⇄</button>
+      </div>
+      <div class="fc-field">
+        <label for="conv-to">A</label>
+        <select id="conv-to" name="to"></select>
+      </div>
+    </div>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="conv-result-title">
+    <h2 id="conv-result-title" class="fc-result-title">Resultado de la conversión</h2>
+    <div aria-live="polite" data-conv-output>
+      <p class="fc-amount" data-amount>—</p>
+      <p class="fc-message muted" data-message>Introduce una cantidad para convertir.</p>
+<script>
+  import { convertUnits, ConversorInputError, type Category } from '../lib/conversor';
+  import { parseSpanishNumber, formatDecimal } from '../lib/number';
+
+  const UNITS: Record<Category, { value: string; label: string }[]> = {
+    longitud: [
+      { value: 'mm', label: 'Milímetros (mm)' },
+      { value: 'cm', label: 'Centímetros (cm)' },
+      { value: 'm', label: 'Metros (m)' },
+      { value: 'km', label: 'Kilómetros (km)' },
+      { value: 'pulgada', label: 'Pulgadas (in)' },
+      { value: 'pie', label: 'Pies (ft)' },
+      { value: 'yarda', label: 'Yardas (yd)' },
+      { value: 'milla', label: 'Millas (mi)' },
+    ],
+    peso: [
+      { value: 'g', label: 'Gramos (g)' },
+      { value: 'kg', label: 'Kilogramos (kg)' },
+      { value: 'tonelada', label: 'Toneladas (t)' },
+      { value: 'onza', label: 'Onzas (oz)' },
+      { value: 'libra', label: 'Libras (lb)' },
+    ],
+    temperatura: [
+      { value: 'celsius', label: 'Grados Celsius (°C)' },
+      { value: 'fahrenheit', label: 'Grados Fahrenheit (°F)' },
+      { value: 'kelvin', label: 'Kelvin (K)' },
+    ],
+    volumen: [
+      { value: 'ml', label: 'Mililitros (ml)' },
+      { value: 'litro', label: 'Litros (l)' },
+      { value: 'galon', label: 'Galones US (gal)' },
+    ],
+    velocidad: [
+      { value: 'kmh', label: 'Kilómetros por hora (km/h)' },
+      { value: 'mph', label: 'Millas por hora (mph)' },
+      { value: 'ms', label: 'Metros por segundo (m/s)' },
+    ],
+  };
+
+  const form = document.querySelector<HTMLFormElement>('[data-conv-form]')!;
+  const categorySelect = form.querySelector<HTMLSelectElement>('#conv-category')!;
+  const fromSelect = form.querySelector<HTMLSelectElement>('#conv-from')!;
+  const toSelect = form.querySelector<HTMLSelectElement>('#conv-to')!;
+  const amountInput = form.querySelector<HTMLInputElement>('#conv-amount')!;
+  const swapBtn = form.querySelector<HTMLButtonElement>('[data-swap]')!;
+  const out = document.querySelector<HTMLElement>('[data-conv-output]')!;
+  const amountEl = out.querySelector<HTMLElement>('[data-amount]')!;
+  const messageEl = out.querySelector<HTMLElement>('[data-message]')!;
+
+  function populateUnits() {
+    const cat = categorySelect.value as Category;
+    const list = UNITS[cat] || [];
+    
+    const currentFrom = fromSelect.value;
+    const currentTo = toSelect.value;
+
+    fromSelect.innerHTML = '';
+    toSelect.innerHTML = '';
+
+    list.forEach((u) => {
+      const opt1 = document.createElement('option');
+      opt1.value = u.value;
+      opt1.textContent = u.label;
+      fromSelect.appendChild(opt1);
+
+      const opt2 = document.createElement('option');
+      opt2.value = u.value;
+      opt2.textContent = u.label;
+      toSelect.appendChild(opt2);
+    });
+
+    if (list.some((u) => u.value === currentFrom)) {
+      fromSelect.value = currentFrom;
+    } else if (list.length > 0) {
+      fromSelect.value = list[0].value;
+    }
+
+    if (list.some((u) => u.value === currentTo)) {
+      toSelect.value = currentTo;
+    } else if (list.length > 1) {
+      toSelect.value = list[1].value;
+    } else if (list.length > 0) {
+      toSelect.value = list[0].value;
+    }
+  }
+
+  function update() {
+    const cat = categorySelect.value as Category;
+    const amountRaw = amountInput.value;
+    const amount = parseSpanishNumber(amountRaw, { allowNegative: true });
+    const from = fromSelect.value;
+    const to = toSelect.value;
+
+    amountInput.setAttribute('aria-invalid', String(amountRaw.trim() !== '' && !Number.isFinite(amount)));
+
+    if (amountRaw.trim() === '') {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Introduce una cantidad para convertir.';
+      return;
+    }
+
+    if (!Number.isFinite(amount)) {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Introduce un número válido.';
+      return;
+    }
+
+    try {
+      const result = convertUnits(cat, amount, from, to);
+      const toLabel = UNITS[cat].find((u) => u.value === to)?.label.split(' ')[0] || '';
+      amountEl.textContent = `${formatDecimal(result, 4)} ${toLabel}`;
+      messageEl.textContent = `${amountRaw} ${from} equivalen a ${formatDecimal(result, 4)} ${to}`;
+    } catch {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Error en la conversión.';
+    }
+  }
+
+  categorySelect.addEventListener('change', () => {
+    populateUnits();
+    update();
+  });
+
+  swapBtn.addEventListener('click', () => {
+    const temp = fromSelect.value;
+    fromSelect.value = toSelect.value;
+    toSelect.value = temp;
+    update();
+  });
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+
+  populateUnits();
+  update();
+</script>
+
+    </div>
+  </section>
+</div>

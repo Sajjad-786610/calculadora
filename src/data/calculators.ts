@@ -102,7 +102,15 @@ export const calculators: CalculatorEntry[] = [
     status: 'live',
     reviewed: '2026-12-08',
   },
-  { slug: 'calculadora-fracciones', name: 'Calculadora de fracciones', summary: 'Operaciones con fracciones.', category: 'matematicas', status: 'planned' },
+  {
+    slug: 'calculadora-fracciones',
+    name: 'Calculadora de fracciones',
+    navLabel: 'Fracciones',
+    summary: 'Suma, resta, multiplicación, división y simplificación de fracciones y números mixtos.',
+    category: 'matematicas',
+    status: 'live',
+    reviewed: '2026-12-09',
+  },
   {
     slug: 'calculadora-edad',
     name: 'Calculadora de edad',
@@ -127,7 +135,15 @@ export const calculators: CalculatorEntry[] = [
     category: 'salud',
     status: 'live',
   },
-  { slug: 'conversor-unidades', name: 'Conversor de unidades', summary: 'Longitud, peso y superficie.', category: 'conversores', status: 'planned' },
+  {
+    slug: 'conversor-unidades',
+    name: 'Conversor de unidades',
+    navLabel: 'Conversor',
+    summary: 'Conversión de unidades de longitud, peso, temperatura, volumen y velocidad.',
+    category: 'conversores',
+    status: 'live',
+    reviewed: '2026-12-09',
+  },
 ];
 
 export const liveCalculators = () => calculators.filter((c) => c.status === 'live');

@@ -1,0 +1,77 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import FraccionesCalculator from '../components/FraccionesCalculator.astro';
+import { site } from '../config/site';
+
+const faq = [
+  {
+    q: '¿Qué es una fracción?',
+    a: 'Una fracción representa una parte de un todo. Consta de un numerador (partes que se toman) y un denominador (partes iguales en que se divide el todo).',
+  },
+  {
+    q: '¿Cómo se suman y restan fracciones con distinto denominador?',
+    a: 'Se reducen las fracciones a común denominador (calculando el mínimo común múltiplo de los denominadores) y se suman o restan los numeradores manteniendo el denominador común.',
+  },
+  {
+    q: '¿Cómo se multiplican y dividen las fracciones?',
+    a: 'Para multiplicar se multiplican en línea recta (numerador por numerador y denominador por denominador). Para dividir se multiplica en cruz (numerador del primero por denominador del segundo y viceversa).',
+  },
+  {
+    q: '¿Cómo se simplifica una fracción?',
+    a: 'Se divide tanto el numerador como el denominador por su máximo común divisor (MCD) hasta que no tengan divisores comunes distintos de 1.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-fracciones"
+  title={`Calculadora de fracciones: sumar, restar, multiplicar y dividir | ${site.name}`}
+  description="Calcula operaciones con fracciones paso a paso: suma, resta, multiplicación, división, simplificación, números mixtos, valor decimal y porcentaje."
+  heading="Calculadora de fracciones"
+  intro="Suma, resta, multiplica y divide fracciones y números mixtos con simplificación automática, valor decimal y porcentaje."
+  structuredData={[faqData]}
+>
+  <FraccionesCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para operar con fracciones, puedes usar esta herramienta para sumar, restar, multiplicar y dividir automáticamente, obteniendo el resultado simplificado, el número mixto y su valor decimal.
+    </p>
+    <p>
+      Ejemplo: <strong>1/2 + 1/3 = 5/6</strong> (aprox. 83,33 %).
+    </p>
+  </Fragment>
+
+  <h2>Qué es una fracción y cómo se opera</h2>
+  <p>
+    Una fracción $a/b$ representa la división de un número entero $a$ (numerador) entre otro número entero no nulo $b$ (denominador).
+  </p>
+
+  <table>
+    <thead>
+      <tr><th scope="col">Operación</th><th scope="col">Regla general</th><th scope="col">Ejemplo</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Suma / Resta</td><td>Se igualan denominadores y se operan numeradores</td><td>$\frac{1}{2} + \frac{1}{3} = \frac{3+2}{6} = \frac{5}{6}$</td></tr>
+      <tr><td>Multiplicación</td><td>$\frac{a}{b} \times \frac{c}{d} = \frac{a \times c}{b \times d}$</td><td>$\frac{2}{3} \times \frac{3}{5} = \frac{6}{15} = \frac{2}{5}$</td></tr>
+      <tr><td>División</td><td>$\frac{a}{b} \div \frac{c}{d} = \frac{a \times d}{b \times c}$</td><td>$\frac{3}{4} \div \frac{1}{2} = \frac{6}{4} = \frac{3}{2}$</td></tr>
+      <tr><td>Simplificación</td><td>Dividir numerador y denominador por su MCD</td><td>$\frac{8}{12} = \frac{8 \div 4}{12 \div 4} = \frac{2}{3}$</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Preguntas frecuentes</h2>
+  <div class="faq-list">
+    {faq.map((item) => (
+      <details style="margin-bottom: 16px; border: 1px solid var(--border); border-radius: var(--radius-m); padding: 12px 16px;">
+        <summary style="font-weight: 600; cursor: pointer;">{item.q}</summary>
+        <p style="margin-top: 8px; margin-bottom: 0; color: var(--text-muted);">{item.a}</p>
+      </details>
+    ))}
+  </div>
+</CalculatorLayout>

@@ -93,7 +93,15 @@ export const calculators: CalculatorEntry[] = [
     category: 'finanzas',
     status: 'live',
   },
-  { slug: 'calculadora-hipoteca', name: 'Calculadora de hipoteca', summary: 'Cuota mensual de una hipoteca.', category: 'finanzas', status: 'planned' },
+  {
+    slug: 'calculadora-hipoteca',
+    name: 'Calculadora de hipoteca',
+    navLabel: 'Hipoteca',
+    summary: 'Cuota mensual de una hipoteca a tipo fijo, intereses totales y tabla de amortización anual.',
+    category: 'finanzas',
+    status: 'live',
+    reviewed: '2026-12-08',
+  },
   { slug: 'calculadora-fracciones', name: 'Calculadora de fracciones', summary: 'Operaciones con fracciones.', category: 'matematicas', status: 'planned' },
   {
     slug: 'calculadora-edad',

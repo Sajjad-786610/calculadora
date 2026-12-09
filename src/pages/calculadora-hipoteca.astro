@@ -1,0 +1,89 @@
+---
+import CalculatorLayout from '../layouts/CalculatorLayout.astro';
+import HipotecaCalculator from '../components/HipotecaCalculator.astro';
+import Faq, { type FaqItem } from '../components/Faq.astro';
+import { site } from '../config/site';
+
+const faq: FaqItem[] = [
+  {
+    q: '¿Qué es la cuota mensual de la hipoteca?',
+    a: 'Es la cantidad fija que pagas cada mes al banco durante el plazo acordado. Se compone de dos partes: una parte de devolución del dinero prestado (capital) y otra parte en concepto de intereses.',
+  },
+  {
+    q: '¿Cómo puedo bajar la cuota mensual?',
+    a: 'Puedes reducir la cuota aumentando la aportación inicial (entrada), alargando el plazo del préstamo (aunque pagarás más intereses en total), o negociando un tipo de interés más bajo con el banco.',
+  },
+  {
+    q: '¿Qué pasa si sube el Euríbor?',
+    a: 'Esta calculadora es para hipotecas a tipo fijo, por lo que tu cuota no cambia pase lo que pase con el Euríbor. En una hipoteca variable, si el Euríbor sube, tu cuota mensual aumentará en la siguiente revisión anual o semestral.',
+  },
+  {
+    q: '¿Cuál es la diferencia entre TIN y TAE?',
+    a: 'El TIN (Tipo de Interés Nominal) es el porcentaje puro que te cobra el banco por prestarte el dinero. La TAE (Tasa Anual Equivalente) incluye además las comisiones y los gastos asociados al préstamo, por lo que refleja el coste real total.',
+  },
+];
+
+const faqData = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+
+<CalculatorLayout
+  slug="calculadora-hipoteca"
+  title={`Calculadora de hipoteca: calcula tu cuota mensual | ${site.name}`}
+  description="Calcula la cuota mensual de tu hipoteca en España con el sistema francés, con tabla de amortización anual y desglose de intereses."
+  heading="Calculadora de hipoteca"
+  intro="Calcula la cuota mensual de tu hipoteca a tipo fijo, consulta el coste total de los intereses y visualiza la tabla de amortización año a año."
+  structuredData={[faqData]}
+>
+  <HipotecaCalculator slot="tool" />
+
+  <Fragment slot="answer">
+    <p>
+      Para calcular la <strong>cuota mensual de una hipoteca</strong> en España se utiliza el <strong>sistema francés</strong> de amortización. Con un préstamo de 150.000 € al 3,0 % de interés fijo durante 25 años, la cuota mensual es exactamente de <strong>711,32 €</strong>.
+    </p>
+    <p>
+      Al principio del préstamo, la mayor parte de la cuota mensual corresponde a intereses; a medida que pasan los años, se amortiza más capital y se pagan menos intereses.
+    </p>
+  </Fragment>
+
+  <p class="note">
+    <strong>Resultado orientativo.</strong> Esta calculadora ofrece una estimación matemática de los pagos. Las entidades bancarias pueden aplicar comisiones de apertura, vinculaciones (seguros, tarjetas) y productos combinados que alteran el coste final. Consulta siempre la FEIN (Ficha Europea de Información Normalizada) de tu banco.
+  </p>
+
+  <h2>Cómo se calcula la cuota de la hipoteca (Sistema Francés)</h2>
+  <p>
+    El sistema francés se caracteriza por tener una cuota constante durante toda la vida del préstamo. La fórmula matemática es:
+  </p>
+  <p><code>Cuota = P × [ i / (1 − (1 + i)^−n) ]</code></p>
+  <ul>
+    <li><strong>P:</strong> Importe del préstamo (precio de la vivienda menos la entrada).</li>
+    <li><strong>i:</strong> Tipo de interés mensual (TIN anual dividido entre 12 y entre 100).</li>
+    <li><strong>n:</strong> Número total de mensualidades (plazo en años multiplicado por 12).</li>
+  </ul>
+
+  <h2>Gastos de formalización de una hipoteca en España</h2>
+  <p>
+    Al comprar una vivienda con hipoteca en España, además de la entrada inicial (habitualmente el 20 % del precio más un 10 % para impuestos y gastos), debes tener en cuenta los gastos de formalización:
+  </p>
+  <ul>
+    <li><strong>Notaría y Registro de la Propiedad:</strong> Gastos notariales de la escritura de compraventa y del préstamo hipotecario, así como su inscripción registral.</li>
+    <li><strong>Tasación:</strong> Obligatoria para que el banco valore la vivienda (entre 300 € y 600 €).</li>
+    <li><strong>Impuesto sobre Actos Jurídicos Documentados (AJD):</strong> Por ley, desde noviembre de 2018, el impuesto de la hipoteca lo paga íntegramente el banco. El comprador solo paga el impuesto de la compraventa (ITP o IVA según sea vivienda de segunda mano o nueva).</li>
+  </ul>
+
+  <h3>Ejemplo práctico</h3>
+  <p>
+    Vivienda de 200.000 € con 50.000 € de entrada (préstamo de 150.000 €) al 3,0 % TIN a 25 años:
+  </p>
+  <ul>
+    <li>Cuota mensual: <strong>711,32 €</strong></li>
+    <li>Total pagado al cabo de 25 años: 213.395,28 €</li>
+    <li>Total de intereses: 63.395,28 €</li>
+  </ul>
+
+  <h2>Preguntas frecuentes</h2>
+  <Faq items={faq} />
+</CalculatorLayout>

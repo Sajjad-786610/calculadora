@@ -1,0 +1,163 @@
+---
+// Form for mortgage calculator. Logic lives in src/lib/hipoteca.ts.
+import '../styles/forms.css';
+---
+
+<div class="fc fc--split">
+  <form class="fc-card" data-hip-form novalidate>
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="hip-price">Precio de la vivienda</label>
+        <div class="fc-unit">
+          <input id="hip-price" name="price" type="text" inputmode="decimal" autocomplete="off" value="200.000" required />
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="hip-down">Entrada inicial (ahorros)</label>
+        <div class="fc-unit">
+          <input id="hip-down" name="down" type="text" inputmode="decimal" autocomplete="off" value="40.000" required />
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-field" style="margin-bottom: 14px;">
+      <label for="hip-loan">Importe del préstamo (automático)</label>
+      <div class="fc-unit">
+        <input id="hip-loan" name="loan" type="text" inputmode="decimal" autocomplete="off" readonly style="background: var(--surface-2);" />
+        <span aria-hidden="true">€</span>
+      </div>
+      <p class="fc-help" id="hip-loan-help">Precio de la vivienda menos la entrada inicial.</p>
+    </div>
+
+    <div class="fc-row">
+      <div class="fc-field">
+        <label for="hip-rate">Tipo de interés fijo (TIN)</label>
+        <div class="fc-unit">
+          <input id="hip-rate" name="rate" type="text" inputmode="decimal" autocomplete="off" value="3,0" required />
+          <span aria-hidden="true">%</span>
+        </div>
+      </div>
+      <div class="fc-field">
+        <label for="hip-years">Plazo (años)</label>
+        <input id="hip-years" name="years" type="text" inputmode="numeric" autocomplete="off" value="25" min="1" max="40" required />
+      </div>
+    </div>
+  </form>
+
+  <section class="fc-card fc-result" aria-labelledby="hip-result-title">
+    <h2 id="hip-result-title" class="fc-result-title">Cuota mensual estimada</h2>
+    <div aria-live="polite" data-hip-output>
+      <p class="fc-amount" data-amount>—</p>
+      <p class="fc-message muted" data-message>Introduce los datos de la hipoteca.</p>
+      <dl class="fc-details" data-details hidden>
+        <div><dt>Importe del préstamo</dt><dd data-loan-out></dd></div>
+        <div><dt>Porcentaje financiado</dt><dd data-ltv-out></dd></div>
+        <div><dt>Total de intereses</dt><dd data-interest-out></dd></div>
+<script>
+  import { calculateHipoteca, HipotecaInputError } from '../lib/hipoteca';
+  import { formatDecimal, formatEuro, parseSpanishNumber } from '../lib/number';
+
+  const form = document.querySelector<HTMLFormElement>('[data-hip-form]')!;
+  const out = document.querySelector<HTMLElement>('[data-hip-output]')!;
+  const amountEl = out.querySelector<HTMLElement>('[data-amount]')!;
+  const messageEl = out.querySelector<HTMLElement>('[data-message]')!;
+  const detailsEl = out.querySelector<HTMLElement>('[data-details]')!;
+  const noticeEl = out.querySelector<HTMLElement>('[data-notice]')!;
+  const tableCard = document.querySelector<HTMLElement>('[data-table-card]')!;
+  const tbody = document.querySelector<HTMLElement>('[data-amort-tbody]')!;
+  const loanInput = form.querySelector<HTMLInputElement>('#hip-loan')!;
+
+  function update() {
+    const data = new FormData(form);
+    const price = parseSpanishNumber(String(data.get('price')));
+    const down = parseSpanishNumber(String(data.get('down')));
+    const rate = parseSpanishNumber(String(data.get('rate')));
+    const years = parseSpanishNumber(String(data.get('years')));
+
+    const loanAmount = Math.max(0, price - down);
+    loanInput.value = formatDecimal(loanAmount, 0);
+
+    if (isNaN(price) || isNaN(down) || isNaN(rate) || isNaN(years) || price <= 0) {
+      amountEl.textContent = '—';
+      messageEl.textContent = 'Introduce valores válidos para el precio y la entrada.';
+      messageEl.hidden = false;
+      detailsEl.hidden = true;
+      noticeEl.hidden = true;
+      tableCard.hidden = true;
+      return;
+    }
+
+    try {
+      const r = calculateHipoteca({ loanAmount, annualRate: rate, years });
+      amountEl.textContent = formatEuro(r.monthlyPayment);
+      messageEl.hidden = true;
+      detailsEl.hidden = false;
+      noticeEl.hidden = false;
+      tableCard.hidden = false;
+
+      out.querySelector('[data-loan-out]')!.textContent = formatEuro(r.loanAmount);
+      const ltv = price > 0 ? (r.loanAmount / price) * 100 : 0;
+      out.querySelector('[data-ltv-out]')!.textContent = `${formatDecimal(ltv, 1)} %`;
+      out.querySelector('[data-interest-out]')!.textContent = formatEuro(r.totalInterest);
+      out.querySelector('[data-total-out]')!.textContent = formatEuro(r.totalPaid);
+
+      tbody.innerHTML = r.yearly
+        .map(
+          (y) => `
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 8px 12px; font-weight: 550;">Año ${y.year}</td>
+          <td style="padding: 8px 12px; text-align: right; font-family: var(--mono);">${formatEuro(y.paid)}</td>
+          <td style="padding: 8px 12px; text-align: right; font-family: var(--mono); color: var(--text-muted);">${formatEuro(y.interest)}</td>
+          <td style="padding: 8px 12px; text-align: right; font-family: var(--mono);">${formatEuro(y.principal)}</td>
+          <td style="padding: 8px 12px; text-align: right; font-family: var(--mono);">${formatEuro(y.balance)}</td>
+        </tr>
+      `
+        )
+        .join('');
+    } catch (e) {
+      if (e instanceof HipotecaInputError) {
+        amountEl.textContent = '—';
+        messageEl.textContent = 'Revisa los límites: préstamo entre 1.000 € y 2M €, interés hasta 20 %, plazo de 1 a 40 años.';
+        messageEl.classList.add('is-error');
+        messageEl.hidden = false;
+        detailsEl.hidden = true;
+        noticeEl.hidden = true;
+        tableCard.hidden = true;
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  update();
+</script>
+
+        <div class="fc-total"><dt>Coste total (préstamo + intereses)</dt><dd data-total-out></dd></div>
+      </dl>
+      <p class="fc-notice" data-notice hidden>Sistema francés de amortización con tipo fijo.</p>
+    </div>
+  </section>
+</div>
+
+<section class="fc-card" style="margin-top: 24px;" data-table-card hidden>
+  <h2 style="font-size: 1.1rem; margin-top: 0; margin-bottom: 14px;">Tabla de amortización anual</h2>
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem; text-align: left;">
+      <thead>
+        <tr style="border-bottom: 2px solid var(--border);">
+          <th style="padding: 8px 12px;">Año</th>
+          <th style="padding: 8px 12px; text-align: right;">Cuota pagada</th>
+          <th style="padding: 8px 12px; text-align: right;">Intereses</th>
+          <th style="padding: 8px 12px; text-align: right;">Amortizado</th>
+          <th style="padding: 8px 12px; text-align: right;">Pendiente</th>
+        </tr>
+      </thead>
+      <tbody data-amort-tbody></tbody>
+    </table>
+  </div>
+</section>

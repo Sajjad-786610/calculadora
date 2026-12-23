@@ -32,6 +32,7 @@ const year = new Date().getFullYear();
         <li><a href="/aviso-legal/">{t.footer.legalNotice}</a></li>
         <li><a href="/privacidad/">{t.footer.privacy}</a></li>
         <li><a href="/cookies/">{t.footer.cookies}</a></li>
+        <li><button type="button" class="cookie-settings-btn" onclick="window.openCookieSettings?.()">Configurar cookies</button></li>
       </ul>
     </nav>
   </div>
@@ -81,6 +82,17 @@ const year = new Date().getFullYear();
     text-decoration: none;
   }
   li a:hover { color: var(--accent); }
+  .cookie-settings-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: inherit;
+    color: var(--text);
+    padding: 6px 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .cookie-settings-btn:hover { color: var(--accent); text-decoration: underline; }
   .bottom { border-top: 1px solid var(--border); padding-block: 20px; }
   .bottom p { margin: 0; font-size: 0.85rem; }
 </style>

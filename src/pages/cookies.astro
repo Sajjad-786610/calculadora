@@ -13,33 +13,36 @@ import { site } from '../config/site';
     Las cookies son pequeños archivos de texto que se almacenan en el dispositivo del usuario al visitar páginas web.
   </p>
   <p>
-    <strong>Este sitio web no utiliza cookies de terceros ni cookies de seguimiento, analítica o publicidad.</strong>
+    Este sitio web utiliza Google Analytics (etiqueta de Google <strong>GTM-PVFSX78T</strong>) únicamente después de que el visitante acepta expresamente las cookies a través del banner de consentimiento o el enlace «Configurar cookies» del pie de página. Si el visitante rechaza las cookies o aún no ha tomado una decisión, la etiqueta de Google no se carga en ningún momento.
+  </p>
+  <p>
+    Cuando se aceptan, Google Analytics puede establecer cookies como <code>_ga</code> para distinguir a los usuarios y analizar de forma anónima el uso del sitio web. Los datos recogidos se utilizan exclusivamente para entender cómo se usa el sitio y mejorar su funcionamiento.
   </p>
 
   <h2>2. Uso de almacenamiento local (localStorage)</h2>
   <p>
-    En lugar de cookies tradicionales, {site.name} utiliza exclusivamente el almacenamiento local del navegador (<code style="font-family: var(--mono);">localStorage</code>) mediante claves que comienzan con el prefijo <code style="font-family: var(--mono);">{site.storagePrefix}-</code>. Su uso es estrictamente funcional para prestar los servicios solicitados por el usuario:
+    Además de las cookies analíticas opcionales anteriores, {site.name} utiliza el almacenamiento local del navegador (<code style="font-family: var(--mono);">localStorage</code>) mediante claves que comienzan con el prefijo <code style="font-family: var(--mono);">{site.storagePrefix}-</code> con finalidades estrictamente funcionales:
   </p>
   <ul>
-    <li><strong>Preferencia de tema visual:</strong> guarda si el usuario prefiere el modo claro u oscuro para evitar deslumbramientos en visitas posteriores.</li>
-    <li><strong>Historial de cálculos:</strong> almacena localmente los últimos cálculos realizados para permitir su consulta rápida o reutilización.</li>
+    <li><strong>Preferencia de tema visual:</strong> guarda si el usuario prefiere el modo claro u oscuro.</li>
+    <li><strong>Historial de cálculos:</strong> almacena localmente los últimos cálculos realizados para permitir su consulta rápida.</li>
+    <li><strong>Consentimiento de cookies:</strong> registra la elección del usuario (aceptar o rechazar) respecto a las cookies analíticas.</li>
   </ul>
   <p>
-    Estos datos no salen del dispositivo del usuario ni se emplean para elaborar perfiles ni realizar rastreos.
+    Estos datos funcionales no salen del dispositivo del usuario ni se emplean para elaborar perfiles ni realizar rastreos.
   </p>
 
-  <h2>3. Cómo eliminar o configurar el almacenamiento local</h2>
+  <h2>3. Cómo rechazar o cambiar la configuración de cookies</h2>
   <p>
-    El usuario tiene el control total sobre estos datos almacenados en su dispositivo. Puedes borrarlos en cualquier momento:
+    El usuario puede rechazar las cookies analíticas haciendo clic en «Rechazar» en el banner inicial, o bien cambiar su elección en cualquier momento haciendo clic en el enlace <strong>«Configurar cookies»</strong> situado en el pie de página de todas las páginas del sitio.
   </p>
-  <ul>
-    <li>Utilizando el botón «Borrar historial» o de limpieza disponible en las propias herramientas del sitio.</li>
-    <li>A través de la configuración de privacidad y datos de navegación de tu navegador web, borrando los datos de sitios o el almacenamiento local para este dominio.</li>
-  </ul>
+  <p>
+    Asimismo, puedes configurar tu navegador web para bloquear o eliminar cualquier cookie o dato de almacenamiento local en cualquier momento.
+  </p>
 
   <h2>4. Actualizaciones de la política de cookies</h2>
   <p>
-    Si en el futuro este sitio web incorporara herramientas de analítica, publicidad o cookies de terceros, se actualizará la presente política de cookies y se solicitará el consentimiento previo del usuario conforme a la normativa vigente.
+    La presente política de cookies puede actualizarse conforme a cambios normativos o técnicos. Se recomienda revisarla periódicamente.
   </p>
 </TextPageLayout>
 

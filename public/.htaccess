@@ -52,6 +52,10 @@ ErrorDocument 404 /404.html
   AddCharset utf-8 .html .txt .xml .css .js
 </IfModule>
 
+<FilesMatch "\.js$">
+  ForceType text/javascript
+</FilesMatch>
+
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/javascript application/xml image/svg+xml
 </IfModule>

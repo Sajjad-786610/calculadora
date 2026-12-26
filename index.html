@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculadoraOK - Calculadoras Online y Herramientas Inteligentes</title>
+    <meta name="description" content="CalculadoraOK ofrece calculadoras online gratuitas y herramientas inteligentes para calculos rapidos y precisos.">
+    <meta name="keywords" content="calculadora online, calculadoras gratis, herramientas inteligentes, calculadoraok">
+    <link rel="canonical" href="https://calculadoraok.com/">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="CalculadoraOK - Calculadoras Online y Herramientas Inteligentes">
+    <meta property="og:description" content="CalculadoraOK ofrece calculadoras online gratuitas y herramientas inteligentes.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://calculadoraok.com/">
+
+    <!-- Security Header Meta Tag to fix Bad Content Type issue in Screaming Frog -->
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; line-height: 1.6; background: #f4f4f9; color: #333; }
+        header { background: #2c3e50; color: #fff; padding: 20px; border-radius: 8px; text-align: center; }
+        main { max-width: 800px; margin: 20px auto; background: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; font-size: 2.2em; }
+        h2 { color: #34495e; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        .calculator-box { background: #ecf0f1; padding: 20px; border-radius: 6px; margin: 20px 0; text-align: center; }
+        input, button { padding: 10px; font-size: 1em; margin: 5px; }
+        button { background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+        footer { text-align: center; margin-top: 30px; color: #7f8c8d; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CalculadoraOK</h1>
+        <p>Tu plataforma de calculadoras online rápidas y precisas</p>
+    </header>
+
+    <main>
+        <section>
+            <h1>Calculadoras Online y Herramientas Inteligentes</h1>
+            <p>Bienvenido a <strong>CalculadoraOK</strong>, tu sitio web de confianza para cálculos matemáticos, financieros y herramientas prácticas.</p>
+        </section>
+
+        <section>
+            <h2>Calculadora Principal</h2>
+            <p>Utiliza nuestra herramienta de cálculo rápido para resolver tus operaciones al instante.</p>
+            
+            <div class="calculator-box">
+                <h3>Calculadora Simple</h3>
+                <input type="text" id="calc-input" placeholder="Ej: 5 + 3 * 2" style="width: 60%;">
+                <br>
+                <button onclick="calculateResult()">Calcular</button>
+                <p id="calc-output" style="font-weight: bold; font-size: 1.2em; margin-top: 10px;"></p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Optimizacion SEO y Rendimiento</h2>
+            <p>Este sitio web cumple con los estándares de velocidad, adaptabilidad móvil y optimización técnica para motores de búsqueda.</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 CalculadoraOK. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        function calculateResult() {
+            const input = document.getElementById('calc-input').value;
+            try {
+                const sanitized = input.replace(/[^0-9+\-*/().\s]/g, '');
+                const result = Function('"use strict";return (' + sanitized + ')')();
+                document.getElementById('calc-output').innerText = "Resultado: " + result;
+            } catch (e) {
+                document.getElementById('calc-output').innerText = "Por favor ingrese una expresión válida.";
+            }
+        }
+    </script>
+</body>
+</html>

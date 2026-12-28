@@ -74,7 +74,7 @@ export const calculators: CalculatorEntry[] = [
     summary: 'Indemnización por despido improcedente, objetivo o fin de contrato temporal en España.',
     category: 'finanzas',
     status: 'live',
-    reviewed: '2026-10-27',
+    reviewed: '2026-12-28',
   },
   {
     slug: 'calculadora-sueldo-neto',

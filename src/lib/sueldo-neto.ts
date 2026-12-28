@@ -119,7 +119,7 @@ export function calculateIrpf(
   const taxOnIncome = taxOn(taxableIncome);
   const taxOnMinimum = taxOn(totalMinimum);
 
-  const rawIrpf = Math.max(0, taxOnIncome - taxOnMinimum * 0.19);
+  const rawIrpf = Math.max(0, taxOnIncome - taxOnMinimum);
   const finalIrpf = roundCents(rawIrpf);
 
   const effectiveRate = annualGross > 0 ? Number(((finalIrpf / annualGross) * 100).toFixed(2)) : 0;

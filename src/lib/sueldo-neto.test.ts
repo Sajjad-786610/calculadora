@@ -29,9 +29,10 @@ describe('calculateSueldoNeto', () => {
       disability: 'ninguna',
     });
     expect(r.annualGross).toBe(30000);
-    expect(r.annualNet).toBeGreaterThan(20000);
-    expect(r.annualNet).toBeLessThan(26000);
-    expect(r.monthlyNet).toBe(roundCents(r.annualNet / 14));
+    expect(r.socialSecurity.total).toBe(1950);
+    expect(r.irpf.amount).toBe(4926);
+    expect(r.annualNet).toBe(23124);
+    expect(r.monthlyNet).toBe(roundCents(23124 / 14));
   });
 
   it('throws on invalid salary', () => {

@@ -26,6 +26,22 @@ const faq: FaqItem[] = [
     q: '¿Se guardan mis cálculos?',
     a: 'Tus últimos 20 cálculos se guardan solo en este navegador para que puedas reutilizarlos. No se envían a ningún servidor y puedes borrarlos con «Borrar historial».',
   },
+  {
+    q: '¿Es totalmente gratis?',
+    a: 'Sí, la calculadora es 100 % gratuita y no requiere ningún tipo de registro ni suscripción.',
+  },
+  {
+    q: '¿Necesito descargar una aplicación?',
+    a: 'No. Funciona directamente en el navegador web de cualquier dispositivo, ya sea móvil, tablet u ordenador.',
+  },
+  {
+    q: '¿Funciona sin conexión a internet?',
+    a: 'Una vez que la página ha cargado por primera vez, puedes seguir realizando operaciones matemáticas básicas sin conexión gracias a la caché de tu navegador.',
+  },
+  {
+    q: '¿Cómo copio el resultado?',
+    a: 'Puedes pulsar las teclas Ctrl + C con el teclado, o hacer clic en el botón de copiar de la calculadora para llevar el resultado al portapapeles.',
+  },
 ];
 
 const structuredData = [
@@ -35,7 +51,9 @@ const structuredData = [
     name: `Calculadora online — ${site.name}`,
     url: `${site.url}/`,
     applicationCategory: 'UtilitiesApplication',
+    applicationSubCategory: 'Calculator',
     operatingSystem: 'Cualquiera (navegador web)',
+    countriesSupported: ['ES'],
     inLanguage: site.locale,
     isAccessibleForFree: true,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
@@ -85,7 +103,7 @@ const structuredData = [
   </section>
 
   <section class="section container" id="como-funciona" aria-labelledby="como-funciona-titulo">
-    <h2 id="como-funciona-titulo">Cómo funciona</h2>
+    <h2 id="como-funciona-titulo">Cómo funciona la calculadora online</h2>
     <div class="how">
       <div>
         <p class="section-intro">
@@ -97,7 +115,7 @@ const structuredData = [
         <h3>Porcentajes</h3>
         <p>
           El símbolo % se comporta como en una calculadora de mesa. Para otros casos, como descuentos o aumentos, usa la
-          <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>.
+          <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>, o si necesitas calcular impuestos, prueba la <a href="/calculadora-iva/">calculadora de IVA</a>.
         </p>
         <table>
           <thead>

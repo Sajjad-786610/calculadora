@@ -11,7 +11,7 @@ const faq: FaqItem[] = [
   },
   {
     q: '¿Cómo puedo bajar la cuota mensual?',
-    a: 'Puedes reducir la cuota aumentando la aportación inicial (entrada), alargando el plazo del préstamo (aunque pagarás más intereses en total), o negociando un tipo de interés más bajo con el banco.',
+    a: 'Puedes reducir la cuota aumentando la aportación inicial (entrada), alargando el plazo del préstamo (aunque pagarás más intereses en total), o negociando un tipo de interés más bajo con el banco. También puedes utilizar una <a href="/calculadora-sueldo-neto/">calculadora de sueldo neto</a> para comprobar qué porcentaje de tus ingresos dedicas al pago.',
   },
   {
     q: '¿Qué pasa si sube el Euríbor?',
@@ -20,6 +20,14 @@ const faq: FaqItem[] = [
   {
     q: '¿Cuál es la diferencia entre TIN y TAE?',
     a: 'El TIN (Tipo de Interés Nominal) es el porcentaje puro que te cobra el banco por prestarte el dinero. La TAE (Tasa Anual Equivalente) incluye además las comisiones y los gastos asociados al préstamo, por lo que refleja el coste real total.',
+  },
+  {
+    q: '¿Cuánto suele financiar el banco en una hipoteca en España?',
+    a: 'Habitualmente hasta el 80% del menor valor entre la compraventa y la tasación para vivienda habitual, por lo que el comprador necesita aportar cerca de un 20% de entrada más un 10% adicional para impuestos y gastos.',
+  },
+  {
+    q: '¿Puedo amortizar la hipoteca antes de tiempo?',
+    a: 'Sí, la amortización anticipada reduce los intereses totales. Puedes elegir entre disminuir la cuota mensual o acortar el plazo del préstamo; consulta las condiciones de tu contrato y las comisiones máximas permitidas por la ley española.',
   },
 ];
 
@@ -35,7 +43,7 @@ const faqData = {
   title={`Calculadora de hipoteca online | ${site.name}`}
   description="Calcula la cuota mensual de tu hipoteca en España con el sistema francés, con tabla de amortización anual y desglose de intereses."
   heading="Calculadora de hipoteca"
-  intro="Calcula la cuota mensual de tu hipoteca a tipo fijo, consulta el coste total de los intereses y visualiza la tabla de amortización año a año."
+  intro="Utiliza este simulador de hipoteca para calcular la cuota mensual de tu hipoteca a tipo fijo, consulta el coste total de los intereses y visualiza la tabla de amortización año a año."
   structuredData={[faqData]}
 >
   <HipotecaCalculator slot="tool" />
@@ -45,7 +53,7 @@ const faqData = {
       Para calcular la <strong>cuota mensual de una hipoteca</strong> en España se utiliza el <strong>sistema francés</strong> de amortización. Con un préstamo de 150.000 € al 3,0 % de interés fijo durante 25 años, la cuota mensual es exactamente de <strong>711,32 €</strong>.
     </p>
     <p>
-      Al principio del préstamo, la mayor parte de la cuota mensual corresponde a intereses; a medida que pasan los años, se amortiza más capital y se pagan menos intereses.
+      Al principio del préstamo, la mayor parte de la cuota mensual corresponde a intereses; a medida que pasan los años, se amortiza más capital y se pagan menos intereses. Si estás planificando tus finanzas a largo plazo, también te puede interesar consultar una <a href="/calculadora-interes-compuesto/">calculadora de interés compuesto</a> para ver cómo crecen tus ahorros.
     </p>
   </Fragment>
 
@@ -71,7 +79,7 @@ const faqData = {
   <ul>
     <li><strong>Notaría y Registro de la Propiedad:</strong> Gastos notariales de la escritura de compraventa y del préstamo hipotecario, así como su inscripción registral.</li>
     <li><strong>Tasación:</strong> Obligatoria para que el banco valore la vivienda (entre 300 € y 600 €).</li>
-    <li><strong>Impuesto sobre Actos Jurídicos Documentados (AJD):</strong> Por ley, desde noviembre de 2018, el impuesto de la hipoteca lo paga íntegramente el banco. El comprador solo paga el impuesto de la compraventa (ITP o IVA según sea vivienda de segunda mano o nueva).</li>
+    <li><strong>Impuesto sobre Actos Jurídicos Documentados (AJD):</strong> Por ley, desde noviembre de 2018, el impuesto de la hipoteca lo paga íntegramente el banco. El comprador solo paga el impuesto de la compraventa: las viviendas nuevas tributan por IVA al 10%, mientras que las de segunda mano gravan mediante el ITP, cuyo tipo varía según la comunidad autónoma.</li>
   </ul>
 
   <h3>Ejemplo práctico</h3>

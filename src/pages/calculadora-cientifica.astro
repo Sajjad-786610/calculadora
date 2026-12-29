@@ -21,6 +21,14 @@ const faq: FaqItem[] = [
     q: '¿Por qué −2² da −4?',
     a: 'Porque la potencia se calcula antes que el signo menos: −2² = −(2²) = −4. Si quieres elevar −2 al cuadrado, escribe (−2)² = 4.',
   },
+  {
+    q: '¿Cómo se calcula el factorial de un número?',
+    a: '5! = 5 × 4 × 3 × 2 × 1 = 120.',
+  },
+  {
+    q: '¿Qué diferencia hay entre grados y radianes?',
+    a: '180 grados = π radianes; use Deg for school geometry angles, Rad for advanced maths.',
+  },
 ];
 
 const faqData = {
@@ -43,11 +51,11 @@ const faqData = {
   <Fragment slot="answer">
     <p>
       Esta calculadora científica resuelve funciones trigonométricas en grados o radianes, logaritmos, potencias, raíces
-      y factoriales, respetando el orden de las operaciones. Por ejemplo: sin(30°) = 0,5, log(1000) = 3 y 5! = 120.
+      y factoriales, respetando el orden de las operaciones. Por ejemplo: sin(30°) = 0,5, log(1000) = 3 y 5! = 120. Para operaciones aritméticas sencillas, también puedes utilizar la <a href="/">calculadora básica</a>, o revisar operaciones con quebrados en la <a href="/calculadora-fracciones/">calculadora de fracciones</a>.
     </p>
   </Fragment>
 
-  <h2>Cómo usarla</h2>
+  <h2>Cómo usar la calculadora científica online</h2>
   <p>
     Pulsa una función y escribe su valor: <code>sin</code> abre <code>sin(</code> y solo tienes que escribir el número.
     Los paréntesis que falten se cierran al pulsar <kbd>=</kbd>. Puedes encadenar operaciones: el resultado anterior

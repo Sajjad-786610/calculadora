@@ -21,6 +21,14 @@ const faq: FaqItem[] = [
     q: '¿El IMC es fiable para personas musculosas o mayores?',
     a: 'El IMC no distingue entre músculo y grasa, así que puede sobrestimar la grasa en deportistas y subestimarla en personas mayores que han perdido masa muscular. Es una orientación; no sustituye una valoración médica.',
   },
+  {
+    q: '¿El IMC sirve durante el embarazo?',
+    a: 'No, during pregnancy weight changes are expected and IMC is not used the same way; follow your healthcare professional\'s guidance.',
+  },
+  {
+    q: '¿Qué peso es normal para mi altura?',
+    a: 'El rango normal según la OMS se sitúa entre 18,5 y 24,9 de IMC; por ejemplo, para una altura de 1,75 m, el peso normal orientativo está entre 56,7 y 76,3 kg.',
+  },
 ];
 
 const faqData = {
@@ -35,7 +43,7 @@ const faqData = {
   title={`Calculadora de IMC: índice de masa corporal | ${site.name}`}
   description="Calcula tu índice de masa corporal (IMC) con tu peso y altura, consulta tu clasificación según la OMS y el rango de peso normal para tu estatura."
   heading="Calculadora de IMC"
-  intro="Calcula tu índice de masa corporal y comprueba en qué rango de la OMS estás y cuál es el peso normal para tu altura."
+  intro="Calcula tu índice de masa corporal para conocer tu peso ideal, comprueba en qué rango de la OMS estás y cuál es el peso normal para tu altura."
   structuredData={[faqData]}
 >
   <BmiCalculator slot="tool" />
@@ -43,7 +51,7 @@ const faqData = {
   <Fragment slot="answer">
     <p>
       El <strong>IMC</strong> (índice de masa corporal) es el peso en kilos dividido entre la altura en metros al
-      cuadrado. En personas adultas, un IMC entre 18,5 y 24,9 se considera peso normal según la OMS.
+      cuadrado. En personas adultas, un IMC entre 18,5 y 24,9 se considera peso normal según la OMS. Si necesitas convertir unidades inglesas como libras o pies, puedes utilizar el <a href="/conversor-unidades/">conversor de unidades</a>.
     </p>
     <p>Ejemplo: 70 kg ÷ (1,75 m)² = 22,9, peso normal.</p>
   </Fragment>

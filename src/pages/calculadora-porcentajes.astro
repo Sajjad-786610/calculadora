@@ -17,6 +17,18 @@ const faq: FaqItem[] = [
     q: 'Si un precio sube un 10 % y luego baja un 10 %, ¿vuelve al precio original?',
     a: 'No. 100 € con una subida del 10 % pasan a 110 €, y una bajada del 10 % sobre 110 € deja el precio en 99 €. Cada porcentaje se aplica sobre la cantidad que hay en ese momento.',
   },
+  {
+    q: '¿Cómo se calcula qué porcentaje es un número de otro?',
+    a: 'Divide la parte entre el total y multiplica por 100. Por ejemplo, para saber qué porcentaje es 30 de 200: 30 ÷ 200 × 100 = 15 %.',
+  },
+  {
+    q: '¿Cómo se calcula una rebaja en una tienda?',
+    a: 'Multiplica el precio original por el factor restante tras restar el descuento. Por ejemplo, un precio de 80 € con un 25 % de descuento se calcula como 80 × 0,75 = 60 €.',
+  },
+  {
+    q: '¿Cuál es la diferencia entre porcentaje y puntos porcentuales?',
+    a: 'Subir del 10 % al 12 % son 2 puntos porcentuales, pero un aumento del 20 % en términos relativos.',
+  },
 ];
 
 const faqData = {
@@ -31,7 +43,7 @@ const faqData = {
   title={`Calculadora de porcentajes online | ${site.name}`}
   description="Calcula el porcentaje de una cantidad, qué porcentaje representa un número, aumentos, descuentos y variaciones, con la operación paso a paso."
   heading="Calculadora de porcentajes"
-  intro="Cinco cálculos de porcentajes en una página. Escribe los números y verás el resultado con la operación paso a paso."
+  intro="Cinco cálculos de porcentajes en una página. Escribe los números y verás el resultado con la operación paso a paso para sacar el porcentaje de un número de forma rápida."
   structuredData={[faqData]}
 >
   <PercentageCalculator slot="tool" />
@@ -43,7 +55,7 @@ const faqData = {
     </p>
     <p>
       Para saber <strong>qué porcentaje</strong> es un número de otro, divide la parte entre el total y multiplica por
-      100: 30 de 200 es el 15 %.
+      100: 30 de 200 es el 15 %. También puedes usar herramientas como la <a href="/calculadora-fracciones/">calculadora de fracciones</a> si prefieres trabajar con quebrados.
     </p>
   </Fragment>
 
@@ -63,7 +75,7 @@ const faqData = {
 
   <h2>Descuentos y subidas de precio</h2>
   <p>
-    Para aplicar un descuento, multiplica el precio por lo que queda después del descuento: un 15 % de descuento sobre
+    Para aplicar un descuento y calcular rebajas de forma sencilla, multiplica el precio por lo que queda después del descuento: un 15 % de descuento sobre
     80 € es 80 × 0,85 = 68 €. Para una subida, multiplica por 1 más el porcentaje: 80 € con una subida del 5 % son
     80 × 1,05 = 84 €.
   </p>

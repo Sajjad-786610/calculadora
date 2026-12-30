@@ -21,6 +21,14 @@ const faq: FaqItem[] = [
     q: '¿Sirve para calcular plazos legales?',
     a: 'Sirve como orientación. Los plazos administrativos y judiciales tienen sus propias reglas (por ejemplo, excluir sábados, domingos y festivos, o el mes de agosto), así que comprueba la norma que se aplique a tu caso.',
   },
+  {
+    q: '¿Cómo se calculan los días laborables entre dos fechas?',
+    a: 'De lunes 4 de enero de 2027 a lunes 11 de enero de 2027 hay 7 días y 5 días laborables; incluyendo el último día, 8 días y 6 días laborables. Se excluyen los fines de semana y no se deducen los días festivos.',
+  },
+  {
+    q: '¿Cuántas semanas hay entre dos fechas?',
+    a: 'Divide los días totales entre 7; por ejemplo, 28 días equivalen exactamente a 4 semanas.',
+  },
 ];
 
 const faqData = {
@@ -71,7 +79,7 @@ const faqData = {
   <h2>Días laborables</h2>
   <p>
     El resultado incluye los días de lunes a viernes del periodo. No descuenta festivos nacionales, autonómicos ni
-    locales. Para saber tu edad exacta en una fecha, usa la <a href="/calculadora-edad/">calculadora de edad</a>.
+    locales. Para saber tu edad exacta en una fecha, usa la <a href="/calculadora-edad/">calculadora de edad</a>. Si necesitas calcular proporciones o porcentajes de tiempo, puedes usar la <a href="/calculadora-porcentajes/">calculadora de porcentajes</a>.
   </p>
 
   <h2>Preguntas frecuentes</h2>

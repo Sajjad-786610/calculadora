@@ -21,6 +21,14 @@ const faq: FaqItem[] = [
     q: '¿Se guarda mi fecha de nacimiento?',
     a: 'No. El cálculo se hace en tu navegador y la fecha no se envía a ningún servidor ni se guarda.',
   },
+  {
+    q: '¿Sirve esta calculadora para trámites oficiales y oposiciones?',
+    a: 'No. Los resultados obtenidos son puramente orientativos y informativos. Para trámites legales, oposiciones, becas o contratos, debes consultar siempre la normativa oficial aplicable y los cómputos establecidos por la administración competente.',
+  },
+  {
+    q: '¿Cómo se cuentan los años bisiestos al calcular la edad?',
+    a: 'Los años bisiestos añaden un día adicional (el 29 de febrero) cada cuatro años. La calculadora tiene automáticamente en cuenta los días bisiestos que hay entre las dos fechas seleccionadas para ofrecerte el recuento exacto de días.',
+  },
 ];
 
 const faqData = {
@@ -32,10 +40,10 @@ const faqData = {
 
 <CalculatorLayout
   slug="calculadora-edad"
-  title={`Calculadora de edad exacta online | ${site.name}`}
-  description="Calcula tu edad exacta en años, meses y días a partir de tu fecha de nacimiento, cuántos días faltan para tu cumpleaños y en qué día de la semana naciste."
+  title="Calculadora de edad: ¿cuántos años tengo? | CalculadoraOK"
+  description="Calcula tu edad exacta en años, meses y días desde tu fecha de nacimiento. Descubre cuánto falta para tu cumpleaños y qué día de la semana naciste."
   heading="Calculadora de edad"
-  intro="Calcula tu edad exacta en años, meses y días, en cualquier fecha, y cuánto falta para tu próximo cumpleaños."
+  intro="Calcula tu edad exacta en años, meses y días, en cualquier fecha actual o futura —como para trámites de jubilación, oposiciones o becas— y descubre cuánto falta para tu próximo cumpleaños. Los resultados son orientativos y no tienen validez oficial."
   structuredData={[faqData]}
 >
   <AgeCalculator slot="tool" />
@@ -69,7 +77,7 @@ const faqData = {
   <p>
     La calculadora también muestra la edad total en meses, útil para bebés, y en días. Los días se cuentan entre las dos
     fechas sin incluir el día de nacimiento. Para contar días entre dos fechas cualesquiera, usa la calculadora de
-    <a href="/dias-entre-fechas/">días entre fechas</a>.
+    <a href="/dias-entre-fechas/">dias entre fechas</a>.
   </p>
 
   <h2>Preguntas frecuentes</h2>
